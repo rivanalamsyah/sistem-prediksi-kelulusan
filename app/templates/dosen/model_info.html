@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Informasi Model{% endblock %}
+
+{% block page_title %}Informasi Model{% endblock %}
+{% block page_subtitle %}Detail dan performa model machine learning untuk prediksi kelulusan{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Actions -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Informasi Model</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Detail dan performa model machine learning untuk prediksi
+                kelulusan</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button onclick="refreshModelInfo()"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                <i class="fas fa-sync-alt mr-2"></i>
+                Refresh
+            </button>
+            <a href="{{ url_for('dosen.model_upload') }}"
+                class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                <i class="fas fa-upload mr-2"></i>
+                Upload Model
+            </a>
+        </div>
+    </div>
+
+    <!-- Model Summary Cards -->
+    <!-- Available Model Files Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Available Model Files</h2>
+        {% if available_models and available_models|length > 0 %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm border border-gray-200 dark:border-gray-600 rounded">
+                <thead>
+                    <tr class="bg-gray-100 dark:bg-gray-700">
+                        <th class="px-4 py-2 border-r border-gray-200 dark:border-gray-600">File Name</th>
+                        <th class="px-4 py-2">Tanggal Upload</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for model in available_models %}
+                    <tr>
+                        <td class="px-4 py-2 border-r border-gray-200 dark:border-gray-600">{{ model.filename }}</td>
+                        <td class="px-4 py-2">{{ model.uploaded }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <div
+                class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-exclamation-triangle text-gray-400 text-xl"></i>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">No model files found in the model directory.</p>
+        </div>
+        {% endif %}
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-robot text-blue-600 dark:text-blue-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Tipe Model</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ model_info.model_type }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-check-circle text-green-600 dark:text-green-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Akurasi</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('accuracy', 0) * 100)) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-percentage text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Threshold</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{
+                        "%.3f"|format(model_info.threshold) }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-calendar text-purple-600 dark:text-purple-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Tanggal Training</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-gray-100">2025</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Model Parameters -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Parameter Model</h2>
+
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Kernel</h3>
+                    <p class="text-gray-900 dark:text-gray-100">{{ model_info.kernel or 'N/A' }}</p>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Parameter Terbaik</h3>
+                    <div
+                        class="bg-gray-50 dark:bg-gray-700 p-3 rounded-lg mt-1 border border-gray-200 dark:border-gray-600">
+                        <pre
+                            class="text-sm text-gray-900 dark:text-gray-100 overflow-x-auto">{{ model_info.best_params|default({})|tojson(indent=2) }}</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Metrik Performa</h2>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Akurasi (default)</h3>
+                    <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('accuracy', 0) * 100)) }}%
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">Akurasi (optimal)</h3>
+                    <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('accuracy_optimal', 0) * 100)) }}%
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">F1-Score (default)</h3>
+                    <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('f1_default', 0) * 100)) }}%
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">F1-Score (optimal)</h3>
+                    <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('f1_optimal', 0) * 100)) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Classification Report -->
+    {% if model_info.classification_report %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Classification Report (optimal
+            threshold)</h2>
+        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+            <pre
+                class="text-sm text-gray-900 dark:text-gray-100 overflow-x-auto">{{ model_info.classification_report }}</pre>
+        </div>
+
+        {% if model_info.confusion_matrix %}
+        <h3 class="text-md font-medium text-gray-900 dark:text-gray-100 mt-6 mb-3">Confusion Matrix</h3>
+        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+            <pre class="text-sm text-gray-900 dark:text-gray-100">{{ model_info.confusion_matrix }}</pre>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Selected Features -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Selected Features</h2>
+
+        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                {% for feature in model_info.selected_features %}
+                <div
+                    class="bg-white dark:bg-gray-600 p-2 rounded text-sm text-gray-900 dark:text-gray-100 text-center border border-gray-200 dark:border-gray-500">
+                    {{ feature }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function refreshModelInfo() {
+        // Show loading state
+        const button = document.querySelector('button[onclick="refreshModelInfo()"]');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Loading...';
+        button.disabled = true;
+
+        // Reload page after a short delay
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+    }
+
+    // Add loading state to form submissions
+    document.addEventListener('DOMContentLoaded', function () {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function (e) {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

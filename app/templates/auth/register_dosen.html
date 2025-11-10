@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Dosen - Sistem Prediksi Kelulusan</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1d2858 0%, #33174e 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .icon-container i {
+            font-size: 32px;
+            color: white;
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+        }
+
+        .form-container {
+            margin-bottom: 20px;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            font-size: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .terms-container {
+            display: flex;
+            align-items: flex-start;
+            margin: 20px 0 25px;
+        }
+
+        .terms-checkbox {
+            margin-right: 12px;
+            margin-top: 3px;
+        }
+
+        .terms-label {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .terms-label a {
+            color: #a3bffa;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .terms-label a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-register:active {
+            transform: translateY(0);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .login-link p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+        }
+
+        .login-link a {
+            color: #a3bffa;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .login-link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .glass-effect {
+                padding: 25px 20px;
+            }
+
+            .icon-container {
+                width: 70px;
+                height: 70px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .subtitle {
+                font-size: 15px;
+            }
+
+            .input-field {
+                padding: 12px 14px 12px 42px;
+                font-size: 14px;
+            }
+
+            .input-icon {
+                left: 14px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="glass-effect">
+            <div class="header">
+                <div class="icon-container">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2>Daftar Akun Dosen</h2>
+                <p class="subtitle">Bergabung sebagai dosen dalam sistem prediksi kelulusan</p>
+            </div>
+
+            <form class="form-container" action="{{ url_for('auth.register_dosen') }}" method="POST">
+                {{ form.hidden_tag() }}
+
+                <!-- Nama Field -->
+                <div class="input-container">
+                    <i class="fas fa-user input-icon"></i>
+                    {{ form.nama(class="input-field", placeholder="Nama Lengkap", required=True) }}
+                </div>
+
+                <!-- Email Field -->
+                <div class="input-container">
+                    <i class="fas fa-envelope input-icon"></i>
+                    {{ form.email(class="input-field", placeholder="Email", required=True) }}
+                </div>
+
+                <!-- Kontak Field -->
+                <div class="input-container">
+                    <i class="fas fa-phone input-icon"></i>
+                    {{ form.kontak(class="input-field", placeholder="Nomor Telepon (Opsional)") }}
+                </div>
+
+                <!-- Password Field -->
+                <div class="input-container">
+                    <i class="fas fa-lock input-icon"></i>
+                    {{ form.password(class="input-field", placeholder="Password", required=True) }}
+                </div>
+
+                <!-- Konfirmasi Password Field -->
+                <div class="input-container">
+                    <i class="fas fa-lock input-icon"></i>
+                    {{ form.password2(class="input-field", placeholder="Konfirmasi Password", required=True) }}
+                </div>
+
+                <!-- Tombol Submit -->
+                <div>
+                    {{ form.submit(class="btn-register w-full py-4 px-6 rounded-xl text-lg font-semibold text-white") }}
+                </div>
+            </form>
+
+            <!-- Login Link -->
+            <div class="login-link">
+                <p>
+                    Sudah punya akun?
+                    <a href="{{ url_for('auth.login') }}">Masuk di sini</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menambahkan efek interaktif pada input fields
+        document.querySelectorAll('.input-field').forEach(input => {
+            // Efek ketika input aktif
+            input.addEventListener('focus', function () {
+                this.parentElement.querySelector('.input-icon').style.color = 'white';
+            });
+
+            // Efek ketika input tidak aktif
+            input.addEventListener('blur', function () {
+                this.parentElement.querySelector('.input-icon').style.color = 'rgba(255, 255, 255, 0.7)';
+            });
+        });
+
+        // Validasi form
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const password = document.querySelector('input[type="password"]');
+            const confirmPassword = document.querySelectorAll('input[type="password"]')[1];
+
+            if (password.value !== confirmPassword.value) {
+                e.preventDefault();
+                alert('Konfirmasi password tidak sesuai!');
+                confirmPassword.focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

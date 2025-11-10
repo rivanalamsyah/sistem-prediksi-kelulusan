@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mahasiswa else 'Tambah' }} Mahasiswa{% endblock %}
+
+{% block page_title %}{{ 'Edit' if mahasiswa else 'Tambah' }} Mahasiswa{% endblock %}
+{% block page_subtitle %}{{ 'Edit data mahasiswa' if mahasiswa else 'Tambah mahasiswa baru ke sistem' }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <!-- Form Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <!-- Form Header -->
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                        {{ 'Edit Data Mahasiswa' if mahasiswa else 'Form Tambah Mahasiswa' }}
+                    </h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        {{ 'Perbarui informasi mahasiswa' if mahasiswa else 'Isi informasi lengkap mahasiswa baru' }}
+                    </p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <a href="{{ url_for('dosen.mahasiswa_list') }}"
+                        class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Kembali
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Content -->
+        <form method="POST" class="p-6 space-y-8" id="mahasiswaForm">
+            {{ form.hidden_tag() }}
+
+            <!-- Personal Information Section -->
+            <div class="space-y-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-user text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Pribadi</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Nama Lengkap -->
+                    <div>
+                        <label for="nama" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Nama Lengkap <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            {{ form.nama(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                            rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500
+                            dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500
+                            focus:border-transparent transition-colors") }}
+                        </div>
+                        {% if form.nama.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.nama.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Angkatan -->
+                    <div>
+                        <label for="angkatan" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Angkatan
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-calendar text-gray-400"></i>
+                            </div>
+                            {{ form.angkatan(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                            rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500
+                            dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500
+                            focus:border-transparent transition-colors") }}
+                        </div>
+                        {% if form.angkatan.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.angkatan.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Kontak -->
+                    <div>
+                        <label for="kontak" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            No. HP
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-phone text-gray-400"></i>
+                            </div>
+                            {{ form.kontak(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                            rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500
+                            dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500
+                            focus:border-transparent transition-colors") }}
+                        </div>
+                        {% if form.kontak.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.kontak.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Program Studi -->
+                    <div>
+                        <label for="prodi" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Program Studi
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-graduation-cap text-gray-400"></i>
+                            </div>
+                            {{ form.prodi(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                            rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500
+                            dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500
+                            focus:border-transparent transition-colors") }}
+                        </div>
+                        {% if form.prodi.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.prodi.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Information Section -->
+            <div class="space-y-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Akademik</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- NIM -->
+                    <div>
+                        <label for="nim" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            NIM
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-id-card text-gray-400"></i>
+                            </div>
+                            {{ form.nim(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                            rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500
+                            dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500
+                            focus:border-transparent transition-colors") }}
+                        </div>
+                        {% if form.nim.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.nim.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Features Section -->
+            <div class="space-y-6">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-bar text-indigo-600 dark:text-indigo-400"></i>
+                    </div>
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Fitur untuk Prediksi</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPK</label>
+                        {{ form.IPK(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
+                        bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2
+                        focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Total SKS</label>
+                        {{ form.TotalSKS(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">SKS per Semester</label>
+                        {{ form.SKS_per_semester(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS1</label>
+                        {{ form.IPS1(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS2</label>
+                        {{ form.IPS2(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS3</label>
+                        {{ form.IPS3(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS4</label>
+                        {{ form.IPS4(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS5</label>
+                        {{ form.IPS5(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS6</label>
+                        {{ form.IPS6(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS7</label>
+                        {{ form.IPS7(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">IPS8</label>
+                        {{ form.IPS8(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jumlah
+                            Ulang</label>
+                        {{ form.JumlahUlang(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Semester
+                            Aktif</label>
+                        {{ form.SemesterAktif(class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none
+                        focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Information Section -->
+            <div class="space-y-6">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-info-circle text-yellow-600 dark:text-yellow-400"></i>
+                    </div>
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Tambahan</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Status Aktif -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Status Mahasiswa
+                        </label>
+                        <div class="flex items-center space-x-4">
+                            <label class="flex items-center">
+                                {{ form.status_aktif(class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300
+                                dark:border-gray-600 rounded") }}
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Aktif</span>
+                            </label>
+                        </div>
+                        {% if form.status_aktif.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.status_aktif.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Opsi Prediksi</label>
+                        <div class="flex items-center space-x-4">
+                            <label class="flex items-center">
+                                {{ form.run_predict(class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300
+                                dark:border-gray-600 rounded") }}
+                                <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Jalankan prediksi setelah menyimpan</span>
+                            </label>
+                        </div>
+                        {% if form.run_predict.errors %}
+                        <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                            {% for error in form.run_predict.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div
+                class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <a href="{{ url_for('dosen.mahasiswa_list') }}"
+                    class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                    <i class="fas fa-times mr-2"></i>
+                    Batal
+                </a>
+                <button type="submit" id="submitBtn"
+                    class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors transform hover:scale-105">
+                    <i class="fas fa-save mr-2"></i>
+                    {{ 'Update' if mahasiswa else 'Simpan' }} Mahasiswa
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Form validation and submission with modal
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('mahasiswaForm');
+        const nim = document.getElementById('nim');
+        const angkatan = document.querySelector('[name="angkatan"]');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // NIM format validation
+        nim.addEventListener('input', function () {
+            const nimValue = this.value;
+            if (nimValue && !/^\d{8,20}$/.test(nimValue)) {
+                this.setCustomValidity('NIM harus berupa 8-20 digit angka');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+
+        // Angkatan validation
+        if (angkatan) {
+            angkatan.addEventListener('input', function () {
+                const angkatanValue = this.value;
+                if (angkatanValue && (angkatanValue < 2000 || angkatanValue > 2100)) {
+                    this.setCustomValidity('Angkatan harus antara 2000-2100');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        // Form submission with modal
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            modalManager.showConfirm(
+                'Konfirmasi Penyimpanan',
+                'Apakah Anda yakin ingin menyimpan data mahasiswa ini?',
+                () => {
+                    modalManager.showLoading('Menyimpan data mahasiswa...');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+
+                    // Submit the form
+                    form.submit();
+                }
+            );
+        });
+    });
+
+    // Dynamic IPS visibility and IPK auto-calculation
+    document.addEventListener('DOMContentLoaded', function () {
+        const semesterInput = document.querySelector('[name="SemesterAktif"]');
+        const ipkInput = document.querySelector('[name="IPK"]');
+        const ipsInputs = [1, 2, 3, 4, 5, 6, 7, 8].map(i => document.querySelector(`[name="IPS${i}"]`));
+
+        function updateIPSVisibility() {
+            let sem = parseInt(semesterInput && semesterInput.value) || 0;
+            sem = Math.max(0, Math.min(sem, 8));
+            ipsInputs.forEach((el, idx) => {
+                if (!el) return;
+                const shouldShow = (idx + 1) <= sem;
+                if (!shouldShow) el.value = '';
+            });
+            computeIPK();
+        }
+
+        function computeIPK() {
+            if (!ipkInput) return;
+            let sem = parseInt(semesterInput && semesterInput.value) || 0;
+            sem = Math.max(0, Math.min(sem, 8));
+            const used = [];
+            for (let i = 0; i < 8; i++) {
+                const el = ipsInputs[i];
+                if (!el) continue;
+                const show = (i + 1) <= sem;
+                if (show) {
+                    const val = parseFloat(el.value);
+                    if (!isNaN(val)) used.push(val);
+                }
+            }
+            if (used.length > 0) {
+                const avg = used.reduce((a, b) => a + b, 0) / used.length;
+                ipkInput.value = Math.round(avg * 100) / 100;
+            }
+        }
+
+        if (semesterInput) semesterInput.addEventListener('input', updateIPSVisibility);
+        ipsInputs.forEach(el => { if (el) el.addEventListener('input', computeIPK); });
+
+        // Initialize visibility on load
+        updateIPSVisibility();
+
+        // Ensure IPK computed before submit
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function () { computeIPK(); });
+        }
+    });
+</script>
+{% endblock %}

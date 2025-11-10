@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Server Error</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="h-full bg-gradient-to-br from-red-500 via-pink-500 to-purple-600 dark:from-gray-900 dark:via-red-900 dark:to-purple-900 text-white transition-colors duration-300">
+
+    <!-- Dark mode toggle -->
+    <div class="absolute top-4 right-4">
+        <button onclick="toggleTheme()" class="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors">
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:block"></i>
+        </button>
+    </div>
+
+    <div class="min-h-full flex items-center justify-center px-6 py-12">
+        <div class="max-w-lg w-full text-center space-y-8">
+
+            <!-- Illustration -->
+            <div class="pulse">
+                <div
+                    class="w-40 h-40 mx-auto bg-white/20 dark:bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg">
+                    <i class="fas fa-server text-6xl text-white/90"></i>
+                </div>
+            </div>
+
+            <!-- Title & Description -->
+            <div>
+                <h1 class="text-7xl font-extrabold drop-shadow">500</h1>
+                <h2 class="text-2xl font-semibold mt-2">Server Error</h2>
+                <p class="text-white/80 mt-3">
+                    Terjadi kesalahan pada server. Tim kami sudah diberitahu dan sedang memperbaikinya.<br>
+                    Silakan coba lagi dalam beberapa saat.
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="space-y-4">
+                <button onclick="location.reload()"
+                    class="inline-flex items-center px-6 py-3 rounded-lg text-red-600 bg-white font-medium hover:scale-105 transition transform">
+                    <i class="fas fa-redo mr-2"></i> Coba Lagi
+                </button>
+
+                <div class="flex justify-center space-x-4">
+                    <a href="{{ url_for('core.index') }}"
+                        class="inline-flex items-center px-4 py-2 border border-white/30 rounded-lg text-sm font-medium hover:bg-white/10 transition">
+                        <i class="fas fa-home mr-2"></i> Beranda
+                    </a>
+                    <button onclick="history.back()"
+                        class="inline-flex items-center px-4 py-2 border border-white/30 rounded-lg text-sm font-medium hover:bg-white/10 transition">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Box -->
+            <div class="mt-10 bg-white/10 backdrop-blur-md rounded-xl p-5 space-y-2 shadow-lg">
+                <div class="flex items-center justify-center space-x-2">
+                    <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                    <span class="text-white text-sm font-medium">Server Status: Down</span>
+                </div>
+                <p class="text-white/70 text-xs">
+                    Sistem sedang mengalami gangguan. Tim teknis sedang bekerja untuk mengatasinya.
+                </p>
+            </div>
+
+            <!-- Contact -->
+            <p class="text-sm text-white/70 mt-6">
+                <i class="fas fa-envelope mr-2"></i>
+                Jika masalah berlanjut, hubungi:
+                <a href="mailto:support@prediksikelulusan.com"
+                    class="underline hover:text-white transition">support@prediksikelulusan.com</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const theme = localStorage.getItem('theme') || 'light';
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark');
+            if (isDark) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+</body>
+
+</html>

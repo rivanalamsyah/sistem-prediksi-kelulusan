@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center">
+                <span class="inline-flex items-center justify-center w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg mr-2">
+                    <i class="fas fa-clipboard-list text-green-600 dark:text-green-400"></i>
+                </span>
+                {{ title }}
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Formulir Kuisioner</p>
+        </div>
+        <a href="{{ url_for('dosen.kuisioner_list') }}"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i>Kembali
+        </a>
+    </div>
+</div>
+
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <form method="POST" class="p-6 space-y-8">
+        {{ form.hidden_tag() }}
+
+        <!-- Section: Informasi Kuisioner -->
+        <div class="space-y-6">
+            <div class="flex items-center space-x-3 mb-2">
+                <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-info-circle text-indigo-600 dark:text-indigo-400"></i>
+                </div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Kuisioner</h4>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="judul">
+                        Judul Kuisioner <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.judul(class="block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors placeholder-gray-500 dark:placeholder-gray-400") }}
+                    {% if form.judul.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.judul.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="deskripsi">
+                        Deskripsi
+                    </label>
+                    {{ form.deskripsi(class="block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors placeholder-gray-500 dark:placeholder-gray-400", rows="4", placeholder="Masukkan deskripsi kuisioner...") }}
+                    {% if form.deskripsi.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.deskripsi.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Section: Pertanyaan Kuisioner -->
+            <div class="mt-8">
+                <div class="flex items-center space-x-3 mb-2">
+                    <div class="w-8 h-8 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-question-circle text-yellow-600 dark:text-yellow-400"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Pertanyaan Kuisioner</h4>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">Tambahkan pertanyaan. Default tipe adalah <b>Skala 1-5</b> (Likert). Anda dapat menambah/menghapus pertanyaan sesuai kebutuhan.</p>
+                <div id="pertanyaan-list"></div>
+                <button type="button" id="tambah-pertanyaan" class="mt-4 inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"><i class="fas fa-plus mr-2"></i>Tambah Pertanyaan</button>
+                <input type="hidden" name="pertanyaan_data" id="pertanyaan_data">
+            </div>
+        </div>
+        <!-- Form Actions -->
+        <div class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ url_for('dosen.kuisioner_list') }}"
+                class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                <i class="fas fa-times mr-2"></i>
+                Batal
+            </a>
+            <button type="button" id="submitBtn"
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors transform hover:scale-105">
+                <i class="fas fa-save mr-2"></i>
+                Simpan Kuisioner
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal Konfirmasi -->
+<div id="modalKonfirmasi" class="fixed inset-0 z-50 hidden bg-black bg-opacity-40 flex items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 max-w-md w-full">
+        <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100 flex items-center"><i class="fas fa-question-circle mr-2 text-blue-500"></i>Konfirmasi Simpan Kuisioner</h3>
+        <p class="mb-6 text-gray-700 dark:text-gray-300">Apakah Anda yakin ingin menyimpan perubahan pada kuisioner ini?</p>
+        <div class="flex justify-end gap-3">
+            <button id="batalModal" class="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600">Batal</button>
+            <button id="konfirmasiModal" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">Ya, Simpan</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Modal konfirmasi simpan
+        const submitBtn = document.getElementById('submitBtn');
+        const modal = document.getElementById('modalKonfirmasi');
+        const batalModal = document.getElementById('batalModal');
+        const konfirmasiModal = document.getElementById('konfirmasiModal');
+        const form = submitBtn.closest('form');
+
+        // Dinamis pertanyaan
+        let pertanyaanList = [];
+        const pertanyaanListDiv = document.getElementById('pertanyaan-list');
+        const pertanyaanDataInput = document.getElementById('pertanyaan_data');
+        function renderPertanyaan() {
+            pertanyaanListDiv.innerHTML = '';
+                pertanyaanList.forEach((q, idx) => {
+                    const wrapper = document.createElement('div');
+                    // use neutral gray background/border to keep consistent with the main card and ensure good contrast
+                    wrapper.className = 'mb-6 p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 shadow-sm relative';
+                    wrapper.innerHTML = `
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="font-semibold text-gray-900 dark:text-gray-100 text-base">Pertanyaan ${idx+1}</span>
+                            <button type="button" class="ml-auto text-red-600 hover:text-red-800 font-bold hapus-pertanyaan px-3 py-1 rounded-lg bg-red-50 dark:bg-red-900/30 transition-colors" data-idx="${idx}"><i class="fas fa-trash"></i> Hapus</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-gray-700 dark:text-gray-300">Tipe Pertanyaan</label>
+                                <select class="form-select w-full rounded-md tipe-pertanyaan border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-2" data-idx="${idx}">
+                                    <option value="LIKERT" ${q.tipe==='LIKERT'?'selected':''}>Skala 1-5</option>
+                                    <option value="MULTIPLE_CHOICE" ${q.tipe==='MULTIPLE_CHOICE'?'selected':''}>Pilihan Ganda</option>
+                                    <option value="TEXT" ${q.tipe==='TEXT'?'selected':''}>Teks</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold mb-1 text-gray-700 dark:text-gray-300">Teks Pertanyaan</label>
+                                <input type="text" class="form-input w-full rounded-md pertanyaan-input border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 px-3 py-2" data-idx="${idx}" value="${q.pertanyaan||''}" placeholder="Masukkan pertanyaan...">
+                            </div>
+                        </div>
+                        <div class="mt-3 opsi-row" style="display:${q.tipe==='MULTIPLE_CHOICE'?'block':'none'}">
+                            <label class="block text-xs font-semibold mb-1 text-gray-700 dark:text-gray-300">Opsi Pilihan (pisahkan dengan koma)</label>
+                            <input type="text" class="form-input w-full rounded-md opsi-input border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 px-3 py-2" data-idx="${idx}" value="${q.opsi||''}" placeholder="Contoh: Ya,Tidak">
+                        </div>
+                    `;
+                    pertanyaanListDiv.appendChild(wrapper);
+                });
+            pertanyaanDataInput.value = JSON.stringify(pertanyaanList);
+        }
+        function addPertanyaan() {
+            pertanyaanList.push({tipe:'LIKERT', pertanyaan:'', opsi:''});
+            renderPertanyaan();
+        }
+        pertanyaanListDiv.addEventListener('input', function(e) {
+            const idx = e.target.dataset.idx;
+            if (e.target.classList.contains('pertanyaan-input')) {
+                pertanyaanList[idx].pertanyaan = e.target.value;
+            } else if (e.target.classList.contains('opsi-input')) {
+                pertanyaanList[idx].opsi = e.target.value;
+            } else if (e.target.classList.contains('tipe-pertanyaan')) {
+                pertanyaanList[idx].tipe = e.target.value;
+                if (e.target.value !== 'MULTIPLE_CHOICE') pertanyaanList[idx].opsi = '';
+                renderPertanyaan();
+            }
+            pertanyaanDataInput.value = JSON.stringify(pertanyaanList);
+        });
+        pertanyaanListDiv.addEventListener('click', function(e) {
+            if (e.target.closest('.hapus-pertanyaan')) {
+                const idx = e.target.closest('.hapus-pertanyaan').dataset.idx;
+                pertanyaanList.splice(idx, 1);
+                renderPertanyaan();
+            }
+        });
+        document.getElementById('tambah-pertanyaan').addEventListener('click', function() {
+            addPertanyaan();
+        });
+        // Prepopulate jika edit
+        if (window.initialPertanyaanList) {
+            pertanyaanList = window.initialPertanyaanList;
+            renderPertanyaan();
+        }
+
+        // Modal konfirmasi simpan
+        submitBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            // Validasi minimal 1 pertanyaan
+            if (pertanyaanList.length === 0) {
+                alert('Minimal 1 pertanyaan harus diisi!');
+                return;
+            }
+            modal.classList.remove('hidden');
+        });
+        batalModal.addEventListener('click', function () {
+            modal.classList.add('hidden');
+        });
+        konfirmasiModal.addEventListener('click', function () {
+            modal.classList.add('hidden');
+            form.submit();
+        });
+    });
+</script>
+{% endblock %}

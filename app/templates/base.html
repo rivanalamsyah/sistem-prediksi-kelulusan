@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistem Prediksi Kelulusan Mahasiswa">
+    <meta name="keywords" content="Prediksi, Kelulusan, Sistem Informasi, Machine Learning">
+    <meta name="author" content="Your Team Name">
+    <title>{% block title %}Sistem Prediksi Kelulusan{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f393.svg" />
+    
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Sidebar animation */
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .dark ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="h-full bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
+    <!-- Theme toggle script -->
+    <script>
+        const theme = localStorage.getItem('theme') || 'light';
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark');
+            if (isDark) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        {% include 'partials/sidebar.html' %}
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col min-w-0 lg:ml-0">
+            <!-- Header/Navbar -->
+            {% include 'partials/header.html' %}
+
+            <!-- Page Content -->
+            <main id="main-content"
+                class="flex-1 overflow-x-hidden overflow-y-auto transition-colors duration-300 focus:outline-none"
+                tabindex="-1">
+                <!-- Flash Messages (Hidden for Modal Display) -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="hidden">
+                    {% for category, message in messages %}
+                    <div class="flash-message" data-category="{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <div class="px-4 sm:px-6 py-6 max-w-7xl mx-auto">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+            <!-- Footer -->
+            {% include 'partials/footer.html' %}
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay"
+        class="fixed inset-0 bg-gray-900 bg-opacity-50 z-40 hidden lg:hidden transition-opacity duration-300"
+        aria-hidden="true"></div>
+
+    <!-- Include Modal Components -->
+    {% include 'components/modals.html' %}
+
+    <!-- Sidebar Toggle Script -->
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+
+        function toggleSidebar() {
+            const isOpen = sidebar.classList.contains('translate-x-0');
+            if (isOpen) {
+                sidebar.classList.remove('translate-x-0');
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                sidebarOverlay.classList.remove('hidden');
+            }
+        }
+
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        });
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', toggleSidebar);
+        }
+
+        document.querySelectorAll('#sidebar a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 1024) toggleSidebar();
+            });
+        });
+    </script>
+
+    <!-- Toast container for non-blocking messages -->
+    <div id="toast-container" class="fixed top-6 right-6 z-50 space-y-2"></div>
+
+    <script>
+        function showToast(type, message, timeout = 4000) {
+            const container = document.getElementById('toast-container');
+            const id = 'toast-' + Date.now();
+            const colorMap = {
+                success: ['bg-green-50 text-green-700 border-green-200', 'fa-check-circle'],
+                danger: ['bg-red-50 text-red-700 border-red-200', 'fa-exclamation-circle'],
+                warning: ['bg-yellow-50 text-yellow-700 border-yellow-200', 'fa-exclamation-triangle'],
+                info: ['bg-blue-50 text-blue-700 border-blue-200', 'fa-info-circle']
+            };
+            const cls = colorMap[type] || colorMap.info;
+            const el = document.createElement('div');
+            el.id = id;
+            el.className = `rounded-lg p-3 flex items-center gap-3 border ${cls[0]} ${cls[1]}`;
+            el.innerHTML = `<i class="fas ${cls[1]}"></i><div class="text-sm font-medium">${message}</div><button onclick="document.getElementById('${id}').remove()" class="ml-3 text-xs">×</button>`;
+            container.appendChild(el);
+            setTimeout(() => { try { el.remove(); } catch (e) { } }, timeout);
+        }
+    </script>
+
+    <!-- Application JS (main) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

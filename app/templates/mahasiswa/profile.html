@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}Profil Mahasiswa{% endblock %}
+
+{% block page_title %}Profil Mahasiswa{% endblock %}
+{% block page_subtitle %}Kelola informasi profil dan data akademik Anda{% endblock %}
+
+{% block content %}
+<!-- Header Actions -->
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Profil Mahasiswa</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Kelola informasi profil dan data akademik Anda</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <a href="{{ url_for('mahasiswa.dashboard') }}"
+                class="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg shadow-sm transition-all transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Kembali ke Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Overview -->
+<div
+    class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-8 transition-all">
+    <div class="p-6">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-6">
+            <!-- Profile Info -->
+            <div class="flex-1">
+                <h2 id="profile-name-display" class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-1">{{ profile.nama }}</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-4">{{ profile.nim }} • Angkatan {{ profile.angkatan }}</p>
+            </div>
+
+            <!-- Status Badge -->
+            <!-- <div class="flex-shrink-0">
+                {% if profile.status_aktif %}
+                <span
+                    class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 shadow-sm">
+                    <i class="fas fa-check-circle mr-2"></i>Aktif
+                </span>
+                {% else %}
+                <span
+                    class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 shadow-sm">
+                    <i class="fas fa-times-circle mr-2"></i>Tidak Aktif
+                </span>
+                {% endif %}
+            </div> -->
+        </div>
+    </div>
+</div>
+
+<!-- Profile Form -->
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Edit Profil</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Perbarui informasi profil dan data akademik Anda</p>
+    </div>
+
+    <form id="profileForm" method="POST" enctype="multipart/form-data" class="p-6 space-y-8">
+        {{ form.hidden_tag() }}
+
+        <!-- Informasi Pribadi -->
+        <div class="space-y-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Pribadi</h4>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nama Lengkap -->
+                <div class="md:col-span-2">
+                    <label for="nama" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Nama Lengkap <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        {{ form.nama(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400
+                        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all") }}
+                    </div>
+                    {% if form.nama.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.nama.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Informasi Akademik -->
+        <div class="space-y-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-green-600 dark:text-green-400"></i>
+                </div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Akademik</h4>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- NIM -->
+                <div>
+                    <label for="nim" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        NIM <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-id-card text-gray-400"></i>
+                        </div>
+                        {{ form.nim(class="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600
+                        rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400
+                        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all") }}
+                    </div>
+                    {% if form.nim.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.nim.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Informasi Tambahan -->
+        <div class="space-y-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-info-circle text-purple-600 dark:text-purple-400"></i>
+                </div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Tambahan</h4>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Status Aktif -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Status Mahasiswa
+                    </label>
+                    <div class="flex items-center space-x-4">
+                        <label class="flex items-center">
+                            {{ form.status_aktif(class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300
+                            dark:border-gray-600 rounded") }}
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Aktif</span>
+                        </label>
+                    </div>
+                    {% if form.status_aktif.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.status_aktif.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div
+            class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ url_for('mahasiswa.dashboard') }}"
+                class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                <i class="fas fa-times mr-2"></i>
+                Batal
+            </a>
+            <button type="submit"
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:scale-105">
+                <i class="fas fa-save mr-2"></i>
+                Simpan Perubahan
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmationModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                <i class="fas fa-save text-blue-600 dark:text-blue-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100 mt-4">Konfirmasi Simpan</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Apakah Anda yakin ingin menyimpan perubahan profil?
+                </p>
+            </div>
+            <div class="flex items-center px-4 py-3">
+                <button id="cancelBtn" class="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-900 dark:text-gray-100 text-base font-medium rounded-md w-full mr-2 shadow-sm hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-500">
+                    Batal
+                </button>
+                <button id="confirmBtn" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('profileForm');
+        const namaInput = document.getElementById('nama');
+        const profileNameDisplay = document.getElementById('profile-name-display');
+        const modal = document.getElementById('confirmationModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        // Update header name when nama input changes
+        namaInput.addEventListener('input', function () {
+            if (this.value.trim() !== '') {
+                profileNameDisplay.textContent = this.value.trim();
+            }
+        });
+
+        // Show modal on form submit
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); // Prevent immediate submission
+            modal.classList.remove('hidden');
+        });
+
+        // Cancel button - hide modal
+        cancelBtn.addEventListener('click', function () {
+            modal.classList.add('hidden');
+        });
+
+        // Confirm button - submit form
+        confirmBtn.addEventListener('click', function () {
+            modal.classList.add('hidden');
+            // Remove the submit event listener temporarily and submit
+            form.submit();
+        });
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+
+        // Real-time validation
+        const inputs = form.querySelectorAll('input[required], textarea[required]');
+        inputs.forEach(input => {
+            input.addEventListener('blur', function () {
+                if (this.value.trim() === '') {
+                    this.classList.add('border-red-500');
+                    this.classList.remove('border-gray-300', 'dark:border-gray-600');
+                } else {
+                    this.classList.remove('border-red-500');
+                    this.classList.add('border-gray-300', 'dark:border-gray-600');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

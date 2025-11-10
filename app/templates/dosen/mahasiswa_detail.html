@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Detail Mahasiswa{% endblock %}
+
+{% block page_title %}Detail Mahasiswa{% endblock %}
+{% block page_subtitle %}Informasi lengkap mahasiswa dan riwayat akademik{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Detail Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-900 dark:text-gray-100">Detail Mahasiswa</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Informasi lengkap mahasiswa dan riwayat
+                    akademik</p>
+            </div>
+            <a href="{{ url_for('dosen.mahasiswa_list') }}"
+                class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>Kembali
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Informasi Pribadi</h4>
+                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Nama Lengkap</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ profile.nama }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">NIM</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ profile.nim }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Angkatan</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ profile.angkatan }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Program Studi</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ profile.prodi }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Kontak</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ profile.kontak }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Status</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ 'Aktif' if mahasiswa.status_aktif else 'Tidak
+                            Aktif' }}</dd>
+                    </div>
+                </dl>
+            </div>
+            <div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Nilai Akademik Terbaru</h4>
+                {% if latest_nilai %}
+                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Semester Aktif</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ latest_nilai.semester_aktif }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">IPK</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ latest_nilai.ipk }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Total SKS</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ latest_nilai.total_sks }}</dd>
+                    </div>
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">Jumlah Ulang</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ latest_nilai.jumlah_ulang }}</dd>
+                    </div>
+                    {% for i in range(1,9) %}
+                    {% if latest_nilai['ips' ~ i] is not none %}
+                    <div class="py-2 flex justify-between">
+                        <dt class="font-medium text-gray-700 dark:text-gray-300">IPS{{ i }}</dt>
+                        <dd class="text-gray-900 dark:text-gray-100">{{ latest_nilai['ips' ~ i] }}</dd>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </dl>
+                {% else %}
+                <div class="text-gray-500 dark:text-gray-400">Belum ada data nilai akademik.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Riwayat Prediksi Terakhir</h4>
+            {% if predictions and predictions|length > 0 %}
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th
+                            class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Tanggal</th>
+                        <th
+                            class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Label</th>
+                        <th
+                            class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Probabilitas</th>
+                        <th
+                            class="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Model</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for p in predictions %}
+                    <tr>
+                        <td class="px-4 py-2 text-sm text-gray-900 dark:text-gray-100">{{
+                            p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td class="px-4 py-2 text-sm text-gray-900 dark:text-gray-100">{{ 'Tepat Waktu' if p.label else
+                            'Tidak Tepat Waktu' }}</td>
+                        <td class="px-4 py-2 text-sm text-gray-900 dark:text-gray-100">{{ (p.probabilitas *
+                            100)|round(2) }}%</td>
+                        <td class="px-4 py-2 text-sm text-gray-900 dark:text-gray-100">{{ p.model_version }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-gray-500 dark:text-gray-400">Belum ada riwayat prediksi.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Profil Dosen{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Profil Dosen</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Kelola informasi profil Anda</p>
+        </div>
+        <a href="{{ url_for('dosen.dashboard') }}"
+            class="px-4 py-2 bg-gray-700 text-gray-200 rounded-md hover:bg-gray-600 transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i>Kembali
+        </a>
+    </div>
+</div>
+
+<!-- Profile Overview -->
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 mb-6">
+    <div class="flex items-center space-x-4">
+        <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
+            <i class="fas fa-user text-white text-xl"></i>
+        </div>
+        <div>
+            <h2 id="profile-name-display" class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ current_user.nama }}</h2>
+            <p class="text-gray-600 dark:text-gray-400">{{ current_user.email }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+    <form id="profileForm" method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2" for="nama">
+                        Nama Lengkap
+                    </label>
+                    {{ form.nama(class="w-full px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    {% if form.nama.errors %}
+                    <div class="text-red-400 text-sm mt-1">
+                        {{ form.nama.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2" for="email">
+                        Email
+                    </label>
+                    {{ form.email(class="w-full px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    {% if form.email.errors %}
+                    <div class="text-red-400 text-sm mt-1">
+                        {{ form.email.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2" for="password">
+                        Password Baru
+                    </label>
+                    {{ form.password(class="w-full px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    {% if form.password.errors %}
+                    <div class="text-red-400 text-sm mt-1">
+                        {{ form.password.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2" for="password2">
+                        Konfirmasi Password Baru
+                    </label>
+                    {{ form.password2(class="w-full px-4 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    {% if form.password2.errors %}
+                    <div class="text-red-400 text-sm mt-1">
+                        {{ form.password2.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <h3 class="text-sm font-medium text-gray-700 dark:text-gray-200 mb-3">Informasi Akun</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Email:</span>
+                            <span class="text-sm text-gray-900 dark:text-gray-100">{{ current_user.email }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Role:</span>
+                            <span class="text-sm text-gray-900 dark:text-gray-100 capitalize">{{ current_user.role }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Terdaftar Sejak:</span>
+                            <span class="text-sm text-gray-900 dark:text-gray-100">{{ current_user.created_at.strftime('%d %B %Y')
+                                }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end mt-6 pt-6 border-t border-gray-700">
+            <button type="submit"
+                class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-colors">
+                Simpan Perubahan
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmationModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-gray-800 border-gray-700">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                <i class="fas fa-save text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg leading-6 font-medium text-gray-100 mt-4">Konfirmasi Simpan</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-400">
+                    Apakah Anda yakin ingin menyimpan perubahan profil?
+                </p>
+            </div>
+            <div class="flex items-center px-4 py-3">
+                <button id="cancelBtn" class="px-4 py-2 bg-gray-600 text-gray-200 text-base font-medium rounded-md w-full mr-2 shadow-sm hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                    Batal
+                </button>
+                <button id="confirmBtn" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('profileForm');
+        const namaInput = document.getElementById('nama');
+        const profileNameDisplay = document.getElementById('profile-name-display');
+        const modal = document.getElementById('confirmationModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        // Update header name when nama input changes
+        namaInput.addEventListener('input', function () {
+            if (this.value.trim() !== '') {
+                profileNameDisplay.textContent = this.value.trim();
+            }
+        });
+
+        // Show modal on form submit
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); // Prevent immediate submission
+            modal.classList.remove('hidden');
+        });
+
+        // Cancel button - hide modal
+        cancelBtn.addEventListener('click', function () {
+            modal.classList.add('hidden');
+        });
+
+        // Confirm button - submit form
+        confirmBtn.addEventListener('click', function () {
+            modal.classList.add('hidden');
+            // Remove the submit event listener temporarily and submit
+            form.submit();
+        });
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    });
+
+    // File upload preview
+    document.getElementById('avatar').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                // Check if image preview exists, if not create it
+                let imgPreview = document.getElementById('avatarPreview');
+                if (!imgPreview) {
+                    const avatarContainer = document.querySelector('.mx-auto.h-32.w-32');
+                    if (avatarContainer) {
+                        avatarContainer.innerHTML = '';
+                        imgPreview = document.createElement('img');
+                        imgPreview.id = 'avatarPreview';
+                        imgPreview.className = 'h-32 w-32 rounded-full object-cover border-2 border-gray-600';
+                        avatarContainer.appendChild(imgPreview);
+                    }
+                }
+                if (imgPreview) {
+                    imgPreview.src = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Drag and drop functionality
+    const dropArea = document.querySelector('.border-dashed');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight() {
+        dropArea.classList.add('border-blue-400');
+    }
+
+    function unhighlight() {
+        dropArea.classList.remove('border-blue-400');
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        const fileInput = document.getElementById('avatar');
+
+        if (files.length > 0) {
+            fileInput.files = files;
+            // Trigger change event manually
+            const event = new Event('change');
+            fileInput.dispatchEvent(event);
+        }
+    }
+</script>
+{% endblock %}

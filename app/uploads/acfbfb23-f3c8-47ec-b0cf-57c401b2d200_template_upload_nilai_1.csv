@@ -1,0 +1,4 @@
+﻿nim,nama,IPK,TotalSKS,SemesterAktif,IPS1,IPS2,IPS3,IPS4,IPS5,IPS6,IPS7,IPS8,status_aktif
+202110001,Budi Santoso,3.75,120,6,3.8,3.7,3.9,3.6,3.8,3.7,,,aktif
+202110002,Ani Wijaya,3.2,96,5,3.0,3.2,3.1,3.3,3.2,,,,aktif
+202110003,Candra Kusuma,2.85,84,4,2.5,2.8,3.0,2.9,,,,,tidak_aktif

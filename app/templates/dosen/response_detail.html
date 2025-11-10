@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Response{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-4">Detail Response</h1>
+
+    <div class="bg-white shadow rounded-lg p-6 mb-6">
+        <h2 class="text-xl font-semibold mb-4">Student Information</h2>
+        <p><strong>NIM:</strong> {{ profile.nim if profile else 'N/A' }}</p>
+        <p><strong>Nama:</strong> {{ profile.nama if profile else 'N/A' }}</p>
+        <p><strong>Submitted At:</strong> {{ response.submitted_at.strftime('%Y-%m-%d %H:%M:%S') if
+            response.submitted_at else 'N/A' }}</p>
+    </div>
+
+    <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-xl font-semibold mb-4">Answers</h2>
+        {% for item, answer in answers.items() %}
+        <div class="mb-4 border-b pb-4">
+            <p class="font-semibold">Q: {{ item.pertanyaan if item and item.pertanyaan else 'Pertanyaan' }}</p>
+            <p>A: {{ answer }}</p>
+        </div>
+        {% else %}
+        <p>No answers found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

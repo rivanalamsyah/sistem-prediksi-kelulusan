@@ -1,0 +1,170 @@
+<!-- Sidebar -->
+<div id="sidebar"
+    class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-xl transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out lg:w-64">
+    <!-- Sidebar Header -->
+    <div
+        class="flex items-center justify-between h-16 px-6 bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-white text-lg"></i>
+                </div>
+            </div>
+            <div class="ml-3">
+                <h1 class="text-white text-lg font-semibold">Sistem Prediksi</h1>
+                <p class="text-blue-100 text-xs">Kelulusan Mahasiswa</p>
+            </div>
+        </div>
+
+        <!-- Close button for mobile -->
+        <button id="sidebar-close"
+            class="lg:hidden text-white/80 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/20 rounded-md p-1 transition-colors">
+            <i class="fas fa-times text-lg"></i>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-2 py-6 space-y-1 overflow-y-auto">
+        {% if current_user.is_authenticated %}
+        {% if current_user.role == 'DOSEN' %}
+        <!-- Dosen Navigation -->
+        <div class="space-y-1">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Dashboard</p>
+            </div>
+
+            <a href="{{ url_for('dosen.dashboard') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if request.endpoint == 'dosen.dashboard' %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-tachometer-alt mr-3 {% if request.endpoint == 'dosen.dashboard' %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Dashboard
+            </a>
+        </div>
+
+        <div class="space-y-1 mt-6">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Manajemen</p>
+            </div>
+
+            <a href="{{ url_for('dosen.mahasiswa_list') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'mahasiswa' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-users mr-3 {% if 'mahasiswa' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Mahasiswa
+            </a>
+
+            <a href="{{ url_for('dosen.nilai_upload') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'nilai' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-file-upload mr-3 {% if 'nilai' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Upload Nilai
+            </a>
+        </div>
+
+        <div class="space-y-1 mt-6">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Analisis</p>
+            </div>
+
+            <a href="{{ url_for('dosen.prediksi_list') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'prediksi' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-chart-line mr-3 {% if 'prediksi' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Hasil Prediksi
+            </a>
+
+            <a href="{{ url_for('dosen.model_info') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'model' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-cogs mr-3 {% if 'model' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Model System
+            </a>
+        </div>
+
+        <div class="space-y-1 mt-6">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Interaksi</p>
+            </div>
+
+            <a href="{{ url_for('dosen.kuisioner_list') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'kuisioner' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-clipboard-list mr-3 {% if 'kuisioner' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Kuisioner
+            </a>
+
+            <a href="{{ url_for('dosen.intervensi_list') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'intervensi' in request.endpoint and 'detail' not in request.endpoint and 'edit' not in request.endpoint and 'form' not in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-tasks mr-3 {% if 'intervensi' in request.endpoint and 'detail' not in request.endpoint and 'edit' not in request.endpoint and 'form' not in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Intervensi
+            </a>
+        </div>
+
+        {% else %}
+        <!-- Mahasiswa Navigation -->
+        <!-- Main Navigation -->
+        <div class="space-y-1 mt-6">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Dashboard</p>
+            </div>
+
+            <a href="{{ url_for('mahasiswa.dashboard') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if request.endpoint == 'mahasiswa.dashboard' %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-tachometer-alt mr-3 {% if request.endpoint == 'mahasiswa.dashboard' %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Dashboard
+            </a>
+        </div>
+
+        <!-- Academic Section -->
+        <div class="space-y-1 mt-6">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Academic</p>
+            </div>
+
+            <!-- <a href="{{ url_for('mahasiswa.predictions') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'predictions' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-history mr-3 {% if 'predictions' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Riwayat Prediksi
+            </a> -->
+
+            <a href="{{ url_for('mahasiswa.kuisioner_list') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'kuisioner' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-clipboard-check mr-3 {% if 'kuisioner' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Kuisioner
+            </a>
+
+            <a href="{{ url_for('mahasiswa.intervensi_list') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'intervensi' in request.endpoint and 'detail' not in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-tasks mr-3 {% if 'intervensi' in request.endpoint and 'detail' not in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Intervensi
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- User Profile Section -->
+        <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div class="px-3 py-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Akun</p>
+            </div>
+
+            <a href="{{ url_for('dosen.profile' if current_user.role == 'DOSEN' else 'mahasiswa.profile') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 {% if 'profile' in request.endpoint %}bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border-r-4 border-blue-500{% else %}hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300{% endif %}">
+                <i
+                    class="fas fa-user-circle mr-3 {% if 'profile' in request.endpoint %}text-blue-500{% else %}text-gray-400 group-hover:text-blue-500{% endif %} transition-colors"></i>
+                Profil
+            </a>
+
+            <a href="{{ url_for('auth.logout') }}"
+                class="group flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-300 text-gray-700 dark:text-gray-300">
+                <i class="fas fa-sign-out-alt mr-3 text-gray-400 group-hover:text-red-500 transition-colors"></i>
+                Logout
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+</div>

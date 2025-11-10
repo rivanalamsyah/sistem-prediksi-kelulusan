@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}{{ kuisioner.judul }}{% endblock %}
+
+{% block page_title %}{{ kuisioner.judul }}{% endblock %}
+{% block page_subtitle %}{{ kuisioner.deskripsi }}{% endblock %}
+
+{% block content %}
+<!-- Header Actions -->
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ kuisioner.judul }}</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">{{ kuisioner.deskripsi }}</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <a href="{{ url_for('mahasiswa.kuisioner_list') }}"
+                class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Kembali
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Kuisioner Info -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 mb-8">
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user text-blue-600 dark:text-blue-400"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Dibuat oleh</p>
+                    <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ kuisioner.dosen.profile.nama if kuisioner.dosen and kuisioner.dosen.profile else 'Sistem' }}</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-calendar text-green-600 dark:text-green-400"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Tanggal Dibuat</p>
+                    <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ kuisioner.created_at.strftime('%d %B %Y') if kuisioner.created_at else 'N/A' }}</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-question-circle text-purple-600 dark:text-purple-400"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Jumlah Pertanyaan</p>
+                    <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ kuisioner.questions|length if kuisioner.questions else 0 }} pertanyaan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kuisioner Form -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            {% if response %}
+                Jawaban Anda
+            {% else %}
+                Isi Kuisioner
+            {% endif %}
+        </h3>
+    </div>
+    
+    <div class="p-6">
+        {% if kuisioner.questions %}
+        <form method="POST" action="{{ url_for('mahasiswa.kuisioner_submit', id=kuisioner.id) }}" id="kuisionerForm" class="space-y-8">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            {% for question in kuisioner.questions %}
+            <div class="border border-gray-200 dark:border-gray-600 rounded-lg p-6 hover:shadow-md transition-shadow">
+                <div class="mb-4">
+                    <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+                        {{ loop.index }}. {{ question.pertanyaan }}
+                    </h4>
+                    {% if question.deskripsi %}
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ question.deskripsi }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="space-y-3">
+                    {% if question.tipe == 'text' %}
+                    <!-- text answer -->
+                        <textarea name="jawaban[{{ question.id }}]" 
+                                  class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                                  rows="4"
+                                  placeholder="Tulis jawaban Anda di sini..."
+                                  {% if response %}readonly{% endif %}>{{ response.answers.get(question.id|string) if response and response.answers.get(question.id|string) }}</textarea>
+                    
+                    {% elif question.tipe == 'number' %}
+                        <input type="number" 
+                               name="jawaban[{{ question.id }}]"
+                               class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                               placeholder="Masukkan angka..."
+                               {% if response and response.answers.get(question.id|string) %}value="{{ response.answers.get(question.id|string) }}"{% endif %}
+                               {% if response %}readonly{% endif %}>
+                    
+                    {% elif question.tipe == 'choice' %}
+                        {% set options = question.options.split(',') if question.options else [] %}
+                        {% for option in options %}
+                        <label class="flex items-center space-x-3 p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                            <input type="radio" 
+                                   name="jawaban[{{ question.id }}]"
+                                   value="{{ option.strip() }}"
+                                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
+                                   {% if response and response.answers.get(question.id|string) == option.strip() %}checked{% endif %}
+                                   {% if response %}disabled{% endif %}>
+                            <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ option.strip() }}</span>
+                        </label>
+                        {% endfor %}
+                    
+                    {% elif question.tipe == 'multiple_choice' %}
+                        {% set options = question.options.split(',') if question.options else [] %}
+                        {% for option in options %}
+                        <label class="flex items-center space-x-3 p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                            <input type="checkbox" 
+                                   name="jawaban[{{ question.id }}]"
+                                   value="{{ option.strip() }}"
+                                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
+                                   {% set _ans = response.answers.get(question.id|string) if response else '' %}
+                                   {% if response and option.strip() in (_ans.split(',') if _ans else []) %}checked{% endif %}
+                                   {% if response %}disabled{% endif %}>
+                            <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ option.strip() }}</span>
+                        </label>
+                        {% endfor %}
+                    
+                    {% elif question.tipe == 'scale' %}
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400">
+                                <span>Sangat Tidak Setuju</span>
+                                <span>Sangat Setuju</span>
+                            </div>
+                            <div class="flex space-x-4">
+                                {% for i in range(1, 6) %}
+                                <label class="flex flex-col items-center space-y-2 cursor-pointer">
+                                    <input type="radio" 
+                                           name="jawaban[{{ question.id }}]"
+                                           value="{{ i }}"
+                                           class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600"
+                                           {% if response and response.answers.get(question.id|string) == i|string %}checked{% endif %}
+                                           {% if response %}disabled{% endif %}>
+                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ i }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            
+            {% if not response %}
+            <div class="flex flex-col sm:flex-row justify-end gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <button type="button" 
+                        onclick="saveDraft()"
+                        class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                    <i class="fas fa-save mr-2"></i>
+                    Simpan Draft
+                </button>
+                <button type="submit" 
+                        class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors transform hover:scale-105">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    Kirim Jawaban
+                </button>
+            </div>
+            {% endif %}
+        </form>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-question-circle text-gray-400 text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Belum ada pertanyaan</h3>
+            <p class="text-gray-600 dark:text-gray-400">Kuisioner ini belum memiliki pertanyaan yang dapat diisi.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Progress Indicator -->
+<!-- {% if kuisioner.questions and not response %}
+<div class="mt-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Progress Kuisioner</h3>
+            <span class="text-sm text-gray-600 dark:text-gray-400" id="progressText">0 dari {{ kuisioner.questions|length }} pertanyaan</span>
+        </div>
+        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+            <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" id="progressBar" style="width: 0%"></div>
+        </div>
+    </div>
+</div>
+{% endif %} -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Progress tracking
+function updateProgress() {
+    const form = document.getElementById('kuisionerForm');
+    if (!form) return;
+    
+    const questions = form.querySelectorAll('[name^="jawaban["]');
+    const totalQuestions = questions.length;
+    let answeredQuestions = 0;
+    
+    questions.forEach(question => {
+        if (question.type === 'radio' || question.type === 'checkbox') {
+            if (question.checked) {
+                answeredQuestions++;
+            }
+        } else if (question.type === 'text' || question.type === 'number' || question.type === 'textarea') {
+            if (question.value.trim() !== '') {
+                answeredQuestions++;
+            }
+        }
+    });
+    
+    const progress = (answeredQuestions / totalQuestions) * 100;
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    
+    if (progressBar) {
+        progressBar.style.width = progress + '%';
+    }
+    
+    if (progressText) {
+        progressText.textContent = `${answeredQuestions} dari ${totalQuestions} pertanyaan`;
+    }
+}
+
+// Save draft functionality
+function saveDraft() {
+    const form = document.getElementById('kuisionerForm');
+    const formData = new FormData(form);
+    
+    // Add draft flag
+    formData.append('draft', 'true');
+    
+    // Implementation for saving draft
+    console.log('Saving draft...');
+    alert('Draft berhasil disimpan!');
+}
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('kuisionerForm');
+    if (form) {
+        // Update progress on input change
+        form.addEventListener('input', updateProgress);
+        form.addEventListener('change', updateProgress);
+        
+        // Initial progress update
+        updateProgress();
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mengirim...';
+        });
+    }
+});
+
+// Auto-save draft every 30 seconds
+setInterval(function() {
+    const form = document.getElementById('kuisionerForm');
+    if (form && !form.querySelector('button[type="submit"]').disabled) {
+        saveDraft();
+    }
+}, 30000);
+</script>
+{% endblock %}

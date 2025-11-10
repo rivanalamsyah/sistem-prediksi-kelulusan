@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Mahasiswa{% endblock %}
+
+{% block page_title %}Manajemen Mahasiswa{% endblock %}
+{% block page_subtitle %}Kelola data mahasiswa Program Studi Sistem Informasi{% endblock %}
+
+{% block content %}
+<!-- Header Actions -->
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Manajemen Mahasiswa</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Kelola data mahasiswa Program Studi Sistem Informasi</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <a href="{{ url_for('dosen.add_mahasiswa') }}"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                <i class="fas fa-plus mr-2"></i>
+                Tambah Mahasiswa
+            </a>
+            <form action="{{ url_for('dosen.upload_mahasiswa_excel') }}" method="POST" enctype="multipart/form-data"
+                class="inline-block" id="uploadExcelForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label
+                    class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 rounded-lg cursor-pointer transition-colors"
+                    id="uploadExcelLabel">
+                    <i class="fas fa-upload mr-2"></i>
+                    <span id="uploadExcelText">Upload Excel</span>
+                    <input type="file" name="file" accept=".xlsx,.csv" style="display:none"
+                        onchange="handleExcelUpload(this)">
+                </label>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6">
+    <div class="p-6">
+        <form method="GET" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Search Input -->
+                <div class="md:col-span-2">
+                    <label for="search" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-search mr-2"></i>Cari Mahasiswa
+                    </label>
+                    <div class="relative">
+                        <input type="text" name="search" id="search" placeholder="Cari nama atau NIM..."
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                            value="{{ request.args.get('search', '') }}">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-filter mr-2"></i>Status
+                    </label>
+                    <select name="status" id="status"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                        <option value="">Semua Status</option>
+                        <option value="aktif" {% if request.args.get('status')=='aktif' %}selected{% endif %}>Aktif
+                        </option>
+                        <option value="tidak_aktif" {% if request.args.get('status')=='tidak_aktif' %}selected{% endif
+                            %}>Tidak Aktif</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                <button type="submit"
+                    class="inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    <i class="fas fa-search mr-2"></i>
+                    Cari
+                </button>
+                <a href="{{ url_for('dosen.mahasiswa_list') }}"
+                    class="inline-flex items-center justify-center px-6 py-3 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                    <i class="fas fa-redo mr-2"></i>
+                    Reset
+                </a>
+                <div class="flex items-center space-x-2 ml-auto">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">Tampilkan:</span>
+                    <select name="per_page" id="perPage"
+                        class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        onchange="this.form.submit()">
+                        <option value="10" {% if request.args.get('per_page', '25' )=='10' %}selected{% endif %}>10
+                        </option>
+                        <option value="25" {% if request.args.get('per_page', '25' )=='25' %}selected{% endif %}>25
+                        </option>
+                        <option value="50" {% if request.args.get('per_page', '25' )=='50' %}selected{% endif %}>50
+                        </option>
+                        <option value="100" {% if request.args.get('per_page', '25' )=='100' %}selected{% endif %}>100
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bulk Actions -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6"
+    id="bulkActions" style="display: none;">
+    <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <span id="selectedCount">0</span> item dipilih
+                </span>
+                <div class="flex space-x-2">
+                    <button onclick="bulkExport()"
+                        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors">
+                        <i class="fas fa-download mr-1"></i>Export
+                    </button>
+                    <!-- <button onclick="bulkIntervention()"
+                        class="px-3 py-1 bg-yellow-600 hover:bg-yellow-700 text-white text-sm rounded-lg transition-colors">
+                        <i class="fas fa-tasks mr-1"></i>Buat Intervensi
+                    </button> -->
+                    <button id="batchPredictBtn" onclick="batchPredictMahasiswa()"
+                        class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition-colors">
+                        <i class="fas fa-bolt mr-1"></i>Batch Predict
+                    </button>
+                    <!-- <button onclick="predictAllStudents()"
+                        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors">
+                        <i class="fas fa-magic mr-1"></i>Prediksi Semua
+                    </button> -->
+                </div>
+            </div>
+            <button onclick="clearSelection()"
+                class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Mahasiswa Table -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead class="bg-gray-50 dark:bg-gray-700">
+                <tr>
+                    <th class="px-6 py-4 text-left">
+                        <input type="checkbox" id="selectAll"
+                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded transition-colors"
+                            onchange="toggleSelectAll(this)">
+                    </th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        No</th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <button onclick="sortTable('nama')"
+                            class="flex items-center space-x-1 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+                            <span>Nama</span>
+                            <i class="fas fa-sort text-xs"></i>
+                        </button>
+                    </th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <button onclick="sortTable('nim')"
+                            class="flex items-center space-x-1 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+                            <span>NIM</span>
+                            <i class="fas fa-sort text-xs"></i>
+                        </button>
+                    </th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        IPK</th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        Total SKS</th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        Semester</th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        Status</th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        Prediksi</th>
+                    <th
+                        class="px-6 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                {% if mahasiswa_list and mahasiswa_list.items %}
+                {% for mahasiswa in mahasiswa_list.items %}
+                {% set prediction = latest_prediksi.get(mahasiswa.id) %}
+                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" id="row-{{ mahasiswa.id }}">
+                    <td class="px-6 py-4">
+                        <input type="checkbox" name="mahasiswa_ids[]"
+                            class="mahasiswa-checkbox h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded transition-colors"
+                            value="{{ mahasiswa.id }}" onchange="updateBulkActions()">
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">{{ loop.index0 +
+                        (mahasiswa_list.page - 1) * mahasiswa_list.per_page + 1 }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div
+                                class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-white text-sm font-semibold">{{ mahasiswa.profile.nama[0].upper() if
+                                    mahasiswa.profile and mahasiswa.profile.nama else '?' }}</span>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium text-gray-900 dark:text-gray-100">{{
+                                    mahasiswa.profile.nama if mahasiswa.profile else 'N/A' }}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ mahasiswa.profile.nim if
+                                    mahasiswa.profile else 'N/A' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">{{
+                        mahasiswa.profile.nim if mahasiswa.profile else 'N/A' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-2 mr-2">
+                                <div class="bg-blue-600 h-2 rounded-full"
+                                    style="width: {{ ((latest_nilai_akademik[mahasiswa.id].ipk / 4.0 * 100) if latest_nilai_akademik and mahasiswa.id in latest_nilai_akademik and latest_nilai_akademik[mahasiswa.id].ipk else 0) }}%">
+                                </div>
+                            </div>
+                            <span class="text-sm text-gray-900 dark:text-gray-100">{{
+                                "%.2f"|format(latest_nilai_akademik[mahasiswa.id].ipk) if latest_nilai_akademik and
+                                mahasiswa.id in latest_nilai_akademik and latest_nilai_akademik[mahasiswa.id].ipk else
+                                "N/A" }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                        {{ latest_nilai_akademik[mahasiswa.id].total_sks if latest_nilai_akademik and mahasiswa.id in
+                        latest_nilai_akademik and latest_nilai_akademik[mahasiswa.id].total_sks else "N/A" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
+                        {{ latest_nilai_akademik[mahasiswa.id].semester_aktif if latest_nilai_akademik and mahasiswa.id
+                        in latest_nilai_akademik and latest_nilai_akademik[mahasiswa.id].semester_aktif else "N/A" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if mahasiswa.status_aktif %}
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                            <i class="fas fa-check-circle mr-1"></i>Aktif
+                        </span>
+                        {% else %}
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400">
+                            <i class="fas fa-times-circle mr-1"></i>Tidak Aktif
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if prediction %}
+                        <div class="flex flex-col space-y-1">
+                            {% if prediction.probabilitas >= 0.4 %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                                <i class="fas fa-check-circle mr-1"></i>Tepat Waktu
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>Tidak Tepat Waktu
+                            </span>
+                            {% endif %}
+                            <!-- <span class="text-xs text-gray-500 dark:text-gray-400">
+                                Prob: {{ "%.1f"|format(prediction.probabilitas * 100) }}%
+                            </span> -->
+                        </div>
+                        {% else %}
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-900/30 text-gray-800 dark:text-gray-400">
+                            <i class="fas fa-question mr-1"></i>Belum Ada
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex items-center space-x-1">
+                            <a href="{{ url_for('dosen.edit_mahasiswa', id=mahasiswa.id) }}"
+                                class="inline-flex items-center px-2 py-1 bg-yellow-100 dark:bg-yellow-900/30 hover:bg-yellow-200 dark:hover:bg-yellow-800/50 rounded text-yellow-600 dark:text-yellow-400 transition-colors"
+                                title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button onclick="confirmDeleteMahasiswa({{ mahasiswa.id }}, this.dataset.name)"
+                                data-name="{{ mahasiswa.profile.nama if mahasiswa.profile else '' }}"
+                                class="inline-flex items-center px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-800/50 rounded text-red-600 dark:text-red-400 transition-colors"
+                                title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            {% if prediction and prediction.probabilitas is not none and prediction.probabilitas < 0.4
+                                %} <button type="button"
+                                onclick="confirmIntervensi({{ mahasiswa.id }}, this.dataset.name)"
+                                data-name="{{ mahasiswa.profile.nama if mahasiswa.profile else '' }}"
+                                class="inline-flex items-center px-2 py-1 bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-800/50 rounded text-red-600 dark:text-red-400 transition-colors"
+                                title="Buat Intervensi untuk Mahasiswa ini">
+                                <i class="fas fa-hands-helping"></i>
+                                </button>
+                                {% endif %}
+                                <form id="delete-form-{{ mahasiswa.id }}"
+                                    action="{{ url_for('dosen.delete_mahasiswa', id=mahasiswa.id) }}" method="POST"
+                                    class="hidden">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="10" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                        Tidak ada data mahasiswa
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if mahasiswa_list and mahasiswa_list.pages > 1 %}
+    <div class="bg-white dark:bg-gray-800 px-4 py-3 border-t border-gray-200 dark:border-gray-700 sm:px-6">
+        <div class="flex items-center justify-between">
+            <div class="flex-1 flex justify-between sm:hidden">
+                {% if mahasiswa_list.has_prev %}
+                <a href="{{ url_for('dosen.mahasiswa_list', page=mahasiswa_list.prev_num, **args_dict) }}"
+                    class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                    Previous
+                </a>
+                {% endif %}
+                {% if mahasiswa_list.has_next %}
+                <a href="{{ url_for('dosen.mahasiswa_list', page=mahasiswa_list.next_num, **args_dict) }}"
+                    class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                    Next
+                </a>
+                {% endif %}
+            </div>
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                        Menampilkan
+                        <span class="font-medium">{{ (mahasiswa_list.page - 1) * mahasiswa_list.per_page + 1 }}</span>
+                        sampai
+                        <span class="font-medium">{{ mahasiswa_list.page * mahasiswa_list.per_page if
+                            mahasiswa_list.page * mahasiswa_list.per_page < mahasiswa_list.total else
+                                mahasiswa_list.total }}</span>
+                                dari
+                                <span class="font-medium">{{ mahasiswa_list.total }}</span>
+                                hasil
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        {% if mahasiswa_list.has_prev %}
+                        <a href="{{ url_for('dosen.mahasiswa_list', page=mahasiswa_list.prev_num, **args_dict) }}"
+                            class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        {% endif %}
+
+                        {% for page_num in mahasiswa_list.iter_pages() %}
+                        {% if page_num %}
+                        {% if page_num != mahasiswa_list.page %}
+                        <a href="{{ url_for('dosen.mahasiswa_list', page=page_num, **args_dict) }}"
+                            class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span
+                            class="relative inline-flex items-center px-4 py-2 border border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-sm font-medium text-blue-600 dark:text-blue-400">
+                            {{ page_num }}
+                        </span>
+                        {% endif %}
+                        {% else %}
+                        <span
+                            class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            ...
+                        </span>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if mahasiswa_list.has_next %}
+                        <a href="{{ url_for('dosen.mahasiswa_list', page=mahasiswa_list.next_num, **args_dict) }}"
+                            class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function handleExcelUpload(input) {
+        if (input.files.length > 0) {
+            // Disable label and show spinner
+            document.getElementById('uploadExcelLabel').classList.add('opacity-60', 'pointer-events-none');
+            document.getElementById('uploadExcelText').innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Uploading...';
+            document.getElementById('uploadExcelForm').submit();
+        }
+    }
+    function confirmDeleteMahasiswa(mahasiswaId, mahasiswaName) {
+        modalManager.showConfirm(
+            'Konfirmasi Penghapusan',
+            'Yakin hapus mahasiswa ' + mahasiswaName + '? Tindakan ini tidak dapat dibatalkan.',
+            function () {
+                document.getElementById('delete-form-' + mahasiswaId).submit();
+            }
+        );
+    }
+
+    // Bulk selection functionality
+    function toggleSelectAll(checkbox) {
+        const checkboxes = document.querySelectorAll('.mahasiswa-checkbox');
+        checkboxes.forEach(function (cb) { cb.checked = checkbox.checked; });
+        updateBulkActions();
+    }
+
+    function updateBulkActions() {
+        const checkboxes = document.querySelectorAll('.mahasiswa-checkbox:checked');
+        const bulkActions = document.getElementById('bulkActions');
+        const selectedCount = document.getElementById('selectedCount');
+
+        if (checkboxes.length > 0) {
+            bulkActions.style.display = 'block';
+            selectedCount.textContent = checkboxes.length;
+        } else {
+            bulkActions.style.display = 'none';
+        }
+    }
+
+    function clearSelection() {
+        const checkboxes = document.querySelectorAll('.mahasiswa-checkbox');
+        const selectAll = document.getElementById('selectAll');
+
+        checkboxes.forEach(function (cb) { cb.checked = false; });
+        selectAll.checked = false;
+        updateBulkActions();
+    }
+
+    function bulkExport() {
+        const checkboxes = document.querySelectorAll('.mahasiswa-checkbox:checked');
+        const ids = Array.from(checkboxes).map(function (cb) { return cb.value; });
+
+        if (ids.length === 0) {
+            modalManager.showError('Peringatan', 'Pilih minimal satu mahasiswa');
+            return;
+        }
+
+        // Redirect to export endpoint with selected IDs
+        window.location.href = '{{ url_for("dosen.export_mahasiswa") }}?ids=' + ids.join(',');
+    }
+
+    function bulkIntervention() {
+        const checkboxes = document.querySelectorAll('.mahasiswa-checkbox:checked');
+        const ids = Array.from(checkboxes).map(function (cb) { return cb.value; });
+
+        if (ids.length === 0) {
+            modalManager.showError('Peringatan', 'Pilih minimal satu mahasiswa');
+            return;
+        }
+
+        window.location.href = '{{ url_for("dosen.intervensi_form") }}?mahasiswa_ids=' + ids.join(',');
+    }
+
+    function predictAllStudents() {
+        modalManager.showConfirm(
+            'Konfirmasi Prediksi Semua Mahasiswa',
+            'Apakah Anda yakin ingin melakukan prediksi untuk semua mahasiswa? Ini akan memakan waktu beberapa saat.',
+            function () {
+                modalManager.showLoading('Memproses prediksi untuk semua mahasiswa...');
+                fetch('{{ url_for("dosen.predict_all_students") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    }
+                })
+                    .then(function (response) { return response.json(); })
+                    .then(function (data) {
+                        modalManager.hideLoading();
+                        if (data.success) {
+                            modalManager.showSuccess('Berhasil!', 'Prediksi berhasil untuk ' + data.processed + ' mahasiswa');
+                            setTimeout(function () { location.reload(); }, 2000);
+                        } else {
+                            modalManager.showError('Gagal!', 'Error: ' + data.error);
+                        }
+                    })
+                    .catch(function (error) {
+                        modalManager.hideLoading();
+                        modalManager.showError('Gagal!', 'Terjadi kesalahan: ' + error);
+                    });
+            }
+        );
+    }
+
+    function sortTable(column) {
+        const currentUrl = new URL(window.location.href);
+        const currentSort = currentUrl.searchParams.get('sort');
+        const currentOrder = currentUrl.searchParams.get('order');
+
+        let newOrder = 'asc';
+        if (currentSort === column && currentOrder === 'asc') {
+            newOrder = 'desc';
+        }
+
+        currentUrl.searchParams.set('sort', column);
+        currentUrl.searchParams.set('order', newOrder);
+        window.location.href = currentUrl.toString();
+    }
+
+    // Modal for feature importance
+    function showFeatureModal(mahasiswaId) {
+        let modalId = 'feature-modal-' + mahasiswaId;
+        let modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('hidden');
+            // Add event listener to close modal when pressing ESC
+            document.addEventListener('keydown', function escClose(e) {
+                if (e.key === 'Escape') {
+                    closeFeatureModal(mahasiswaId);
+                    document.removeEventListener('keydown', escClose);
+                }
+            });
+        }
+    }
+
+    function closeFeatureModal(mahasiswaId) {
+        let modal = document.getElementById('feature-modal-' + mahasiswaId);
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // Auto-submit form on filter change
+    document.getElementById('status')?.addEventListener('change', function () {
+        this.form.submit();
+    });
+
+    document.getElementById('perPage')?.addEventListener('change', function () {
+        this.form.submit();
+    });
+</script>
+<script src="{{ url_for('static', filename='js/batch_predict.js') }}"></script>
+<!-- Intervensi confirmation modal -->
+<div id="intervensi-confirm-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 max-w-md w-full relative">
+        <button onclick="hideIntervensiModal()"
+            class="absolute top-2 right-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"><i
+                class="fas fa-times"></i></button>
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Konfirmasi Intervensi</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4" id="intervensi-confirm-text">Apakah Anda yakin ingin
+            membuat intervensi untuk mahasiswa ini?</p>
+        <div class="flex justify-end gap-3">
+            <button type="button" onclick="hideIntervensiModal()"
+                class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded">Batal</button>
+            <button type="button" id="intervensi-confirm-yes"
+                class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded">Buat Intervensi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let intervensiTarget = { id: null, name: null };
+    function confirmIntervensi(id, name) {
+        intervensiTarget.id = id;
+        intervensiTarget.name = name || '';
+        const text = document.getElementById('intervensi-confirm-text');
+        text.textContent = `Buat intervensi untuk mahasiswa: ${intervensiTarget.name || ('ID ' + intervensiTarget.id)}?`;
+        document.getElementById('intervensi-confirm-modal').classList.remove('hidden');
+        // attach handler
+        const yesBtn = document.getElementById('intervensi-confirm-yes');
+        yesBtn.onclick = proceedIntervensi;
+    }
+
+    function hideIntervensiModal() {
+        document.getElementById('intervensi-confirm-modal').classList.add('hidden');
+        intervensiTarget = { id: null, name: null };
+    }
+
+    function proceedIntervensi() {
+        if (!intervensiTarget.id) return hideIntervensiModal();
+        // Redirect to intervensi form with mahasiswa_id
+        const url = new URL('{{ url_for("dosen.intervensi_form") }}', window.location.origin);
+        url.searchParams.set('mahasiswa_id', intervensiTarget.id);
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block title %}Upload Model{% endblock %}
+
+{% block page_title %}Upload Model{% endblock %}
+{% block page_subtitle %}Upload model machine learning baru (.joblib){% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Upload Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <div class="p-6">
+            <div class="text-center mb-6">
+                <div
+                    class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-upload text-blue-600 dark:text-blue-400 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Upload Model</h1>
+                <p class="text-gray-600 dark:text-gray-400 mt-1">Upload file .joblib hasil training untuk mengganti
+                    model aktif</p>
+            </div>
+
+            <!-- Upload Form -->
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {{ form.hidden_tag() if form else '' }}
+
+                <!-- File Upload -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Model File (.joblib)
+                    </label>
+                    <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
+                        onclick="document.getElementById('model_file').click()">
+                        <div class="space-y-3">
+                            <div
+                                class="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-file-export text-gray-400 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">
+                                    <span class="text-blue-600 dark:text-blue-400 font-medium">Klik untuk memilih
+                                        file</span>
+                                    <span class="text-gray-500 dark:text-gray-400"> atau drag & drop</span>
+                                </p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    Format: .joblib (Maksimal 10MB)
+                                </p>
+                            </div>
+                        </div>
+                        <input type="file" name="model_file" id="model_file" accept=".joblib" class="hidden"
+                            onchange="handleFileSelect(this)">
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="file-info" class="hidden bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 mt-3">
+                        <div class="flex items-center">
+                            <i class="fas fa-file text-blue-600 dark:text-blue-400 mr-3"></i>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-blue-900 dark:text-blue-100" id="file-name"></p>
+                                <p class="text-xs text-blue-700 dark:text-blue-300" id="file-size"></p>
+                            </div>
+                            <button type="button" onclick="clearFile()"
+                                class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if form.model_file.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {% for error in form.model_file.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Model Info -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="model_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Nama Model
+                        </label>
+                        <input type="text" name="model_name" id="model_name"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                            placeholder="e.g., svm_model_v2">
+                    </div>
+
+                    <div>
+                        <label for="model_version"
+                            class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Versi
+                        </label>
+                        <input type="text" name="model_version" id="model_version"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                            placeholder="e.g., 1.2.0">
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Deskripsi
+                    </label>
+                    <textarea name="description" id="description" rows="3"
+                        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                        placeholder="Deskripsi model dan perubahan yang dibuat..."></textarea>
+                </div>
+
+                <!-- Options -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Opsi
+                    </label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="set_active" value="true" checked
+                                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Set sebagai model aktif</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="run_test" value="true"
+                                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Jalankan test setelah
+                                upload</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                    <a href="{{ url_for('dosen.model_info') }}"
+                        class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        <i class="fas fa-times mr-2"></i>
+                        Batal
+                    </a>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors transform hover:scale-105">
+                        <i class="fas fa-upload mr-2"></i>
+                        Upload Model
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Requirements -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mt-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Requirements</h2>
+
+        <div class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
+            <div class="flex items-start">
+                <span
+                    class="flex-shrink-0 w-5 h-5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-medium mr-3 mt-0.5">1</span>
+                <p>File harus dalam format .joblib (hasil dari sklearn.joblib.dump)</p>
+            </div>
+            <div class="flex items-start">
+                <span
+                    class="flex-shrink-0 w-5 h-5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-medium mr-3 mt-0.5">2</span>
+                <p>Model harus memiliki method predict_proba yang mengembalikan probabilitas</p>
+            </div>
+            <div class="flex items-start">
+                <span
+                    class="flex-shrink-0 w-5 h-5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-medium mr-3 mt-0.5">3</span>
+                <p>Feature names harus sesuai dengan yang digunakan dalam training</p>
+            </div>
+            <div class="flex items-start">
+                <span
+                    class="flex-shrink-0 w-5 h-5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-medium mr-3 mt-0.5">4</span>
+                <p>Maksimal ukuran file: 10MB</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // File upload handling
+    function handleFileSelect(input) {
+        const file = input.files[0];
+        if (file) {
+            const fileInfo = document.getElementById('file-info');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+
+            // Validate file type
+            if (!file.name.endsWith('.joblib')) {
+                alert('Hanya file .joblib yang diperbolehkan');
+                clearFile();
+                return;
+            }
+
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar. Maksimal 10MB');
+                clearFile();
+                return;
+            }
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('hidden');
+
+            // Auto-fill model name from filename
+            const modelNameInput = document.getElementById('model_name');
+            if (modelNameInput && !modelNameInput.value) {
+                const baseName = file.name.replace('.joblib', '');
+                modelNameInput.value = baseName;
+            }
+        }
+    }
+
+    function clearFile() {
+        const fileInput = document.getElementById('model_file');
+        const fileInfo = document.getElementById('file-info');
+
+        fileInput.value = '';
+        fileInfo.classList.add('hidden');
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Drag and drop functionality
+    const dropArea = document.querySelector('.border-dashed');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dropArea.classList.add('border-blue-400', 'dark:border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+    }
+
+    function unhighlight(e) {
+        dropArea.classList.remove('border-blue-400', 'dark:border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+
+        if (files.length > 0) {
+            const fileInput = document.getElementById('model_file');
+            fileInput.files = files;
+            handleFileSelect(fileInput);
+        }
+    }
+
+    // Form validation
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form');
+
+        form.addEventListener('submit', function (e) {
+            const fileInput = document.getElementById('model_file');
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            if (!fileInput.files.length) {
+                e.preventDefault();
+                alert('Pilih file model terlebih dahulu');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Uploading...';
+        });
+    });
+</script>
+{% endblock %}

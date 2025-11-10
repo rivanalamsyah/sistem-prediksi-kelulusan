@@ -1,0 +1,44 @@
+{
+    "model_type": "Ensemble",
+    "kernel": "Ensemble",
+    "best_params": {
+        "svm__C": 2,
+        "svm__class_weight": "balanced",
+        "svm__gamma": 0.5,
+        "svm__kernel": "rbf"
+    },
+    "feature_names": [
+        "TotalSKS",
+        "SemesterAktif",
+        "JumlahUlang",
+        "IPK",
+        "IPK_x_TotalSKS",
+        "IPK_squared",
+        "IPK_cubed",
+        "TotalSKS_squared",
+        "TotalSKS_cubed",
+        "SKS_Bin",
+        "IPK_cumulative_4",
+        "IPK_cumulative_8",
+        "SKS_efficiency",
+        "TotalSKS_log",
+        "Semester_Progress",
+        "Performance_Consistency",
+        "Final_Year_Avg",
+        "SKS_Per_Semester",
+        "Risk_Indicator",
+        "SKS_Category_140+"
+    ],
+    "threshold": 0.5,
+    "training_date": "2025-10-21 00:42:46",
+    "dataset_size": 1000,
+    "performance": {
+        "cv_accuracy": 0.9033369843008398,
+        "test_accuracy": 0.89,
+        "test_precision": 0.8709677419354839,
+        "test_recall": 0.9473684210526315,
+        "test_f1": 0.9075630252100839,
+        "roc_auc": 0.9425744594043248
+    },
+    "balancing_method": "SMOTE + Tomek Links",
+    "target_accuracy_achieved": 

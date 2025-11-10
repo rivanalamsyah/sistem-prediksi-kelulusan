@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password - Sistem Prediksi Kelulusan</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1d2858 0%, #33174e 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .icon-container i {
+            font-size: 32px;
+            color: white;
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            font-size: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            transition: color 0.3s ease;
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-reset:active {
+            transform: translateY(0);
+        }
+
+        .requirements {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .requirements h4 {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .requirements h4 i {
+            margin-right: 8px;
+            color: #a3bffa;
+        }
+
+        .requirements ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .requirements li {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .requirements li i {
+            margin-right: 8px;
+            color: #68d391;
+            font-size: 12px;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .back-link a {
+            color: #a3bffa;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: color 0.2s ease;
+        }
+
+        .back-link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .back-link i {
+            margin-right: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .glass-effect {
+                padding: 25px 20px;
+            }
+
+            .icon-container {
+                width: 70px;
+                height: 70px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .subtitle {
+                font-size: 15px;
+            }
+
+            .input-field {
+                padding: 12px 14px 12px 42px;
+                font-size: 14px;
+            }
+
+            .input-icon {
+                left: 14px;
+                font-size: 15px;
+            }
+
+            .requirements {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="glass-effect">
+            <div class="header">
+                <div class="icon-container">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h2>Reset Password</h2>
+                <p class="subtitle">Buat password baru untuk akun Anda</p>
+            </div>
+
+            <form method="POST" class="space-y-6">
+                {{ form.hidden_tag() }}
+
+                <!-- Password Field -->
+                <div class="input-container">
+                    <i class="fas fa-lock input-icon"></i>
+                    {{ form.password(class="input-field", placeholder="Password Baru", required=True,
+                    autocomplete="new-password") }}
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="input-container">
+                    <i class="fas fa-lock input-icon"></i>
+                    {{ form.password2(class="input-field", placeholder="Konfirmasi Password", required=True,
+                    autocomplete="new-password") }}
+                </div>
+
+                <!-- Password Requirements -->
+                <div class="requirements">
+                    <h4><i class="fas fa-info-circle"></i> Persyaratan Password:</h4>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Minimal 8 karakter</li>
+                        <li><i class="fas fa-check"></i> Mengandung huruf besar dan kecil</li>
+                        <li><i class="fas fa-check"></i> Mengandung angka</li>
+                        <li><i class="fas fa-check"></i> Mengandung karakter khusus</li>
+                    </ul>
+                </div>
+
+                <!-- Submit Button -->
+                <div>
+                    {{ form.submit(class="btn-reset") }}
+                </div>
+            </form>
+
+            <!-- Back to Login Link -->
+            <div class="back-link">
+                <a href="{{ url_for('auth.login') }}">
+                    <i class="fas fa-arrow-left"></i>
+                    Kembali ke halaman login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highlight ikon ketika input aktif
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('focus', function () {
+                this.parentElement.querySelector('.input-icon').style.color = 'white';
+            });
+            input.addEventListener('blur', function () {
+                this.parentElement.querySelector('.input-icon').style.color = 'rgba(255, 255, 255, 0.7)';
+            });
+        });
+
+        // Validasi konfirmasi password
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const password = document.querySelector('[name="password"]');
+            const confirmPassword = document.querySelector('[name="password2"]');
+
+            if (password && confirmPassword && password.value !== confirmPassword.value) {
+                e.preventDefault();
+                alert('Konfirmasi password tidak sesuai!');
+                confirmPassword.focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

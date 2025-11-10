@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% block title %}Hasil Prediksi{% endblock %}
+
+{% block page_title %}Hasil Prediksi{% endblock %}
+{% block page_subtitle %}Hasil prediksi kelulusan mahasiswa berdasarkan model machine learning{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Actions -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Hasil Prediksi Kelulusan</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Hasil prediksi kelulusan mahasiswa berdasarkan model
+                machine learning</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ url_for('dosen.export_predictions', filter=filter_mode) }}"
+                class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                <i class="fas fa-download mr-2"></i>
+                Export Results
+            </a>
+            <a href="{{ url_for('dosen.model_info') }}"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                <i class="fas fa-info-circle mr-2"></i>
+                Model Info
+            </a>
+        </div>
+    </div>
+
+    <!-- Model Performance Summary -->
+    {% if model_info %}
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-brain text-blue-600 dark:text-blue-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Model Accuracy</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('accuracy', 0) * 100)) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-bullseye text-green-600 dark:text-green-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Precision</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.2f"|format((model_info.performance.get('test_precision', 0) * 100)) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-percentage text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Threshold</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {{ "%.3f"|format(model_info.threshold) }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
+            <div class="flex items-center">
+                <div
+                    class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-users text-purple-600 dark:text-purple-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Predictions</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ predictions.total }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Predictions Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Hasil Prediksi Mahasiswa</h2>
+                <div class="flex flex-col sm:flex-row gap-2 items-center">
+                    <input type="text" id="searchInput" placeholder="Cari mahasiswa..."
+                        class="px-3 py-2 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                    <select id="statusFilter"
+                        class="px-3 py-2 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                        <option value="">Semua Status</option>
+                        <option value="true">Tepat Waktu</option>
+                        <option value="false">Tidak Tepat Waktu</option>
+                    </select>
+                    <select id="perPageSelect" name="per_page"
+                        class="px-3 py-2 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                        <option value="25" {% if per_page|int == 25 %}selected{% endif %}>25</option>
+                        <option value="50" {% if per_page|int == 50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if per_page|int == 100 %}selected{% endif %}>100</option>
+                    </select>
+                    <select id="filterMode"
+                        class="px-3 py-2 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-blue-400 dark:border-blue-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                        <option value="all" {% if filter_mode=='all' %}selected{% endif %}>Semua Riwayat</option>
+                        <option value="latest" {% if filter_mode=='latest' %}selected{% endif %}>Prediksi Terbaru per
+                            Mahasiswa</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto" id="predictionsTableWrapper">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-50 dark:bg-gray-700">
+                    <tr>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            No
+                        </th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Mahasiswa
+                        </th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            NIM
+                        </th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Prediksi
+                        </th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Tanggal
+                        </th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Aksi
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700"
+                    id="predictionsTableBody">
+                    {% for prediction in predictions.items %}
+                    <tr class="prediction-row hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                        data-status="{{ prediction.Prediksi.label|string|lower }}">
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
+                            {{ loop.index0 + (predictions.page - 1) * predictions.per_page + 1 }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center">
+                                <div
+                                    class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white text-sm font-semibold">
+                                        {{ prediction.Profile.nama[0].upper() if
+                                        prediction.Profile.nama else 'M' }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                        {{ prediction.Profile.nama if prediction.Profile else 'N/A'
+                                        }}
+                                    </div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        Angkatan {{ prediction.Profile.angkatan if
+                                        prediction.Profile else 'N/A' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
+                            {{ prediction.Profile.nim if prediction.Profile else 'N/A' }}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if prediction.Prediksi.label %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                                <i class="fas fa-check-circle mr-1"></i>Tepat Waktu
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>Tidak Tepat Waktu
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
+                            {{ prediction.Prediksi.created_at.strftime('%d %B %Y') if prediction.Prediksi.created_at
+                            else 'N/A' }}
+                        </td>
+                        <td class="px-6 py-4 text-sm font-medium">
+                            <div class="flex space-x-3">
+                                <a href="{{ url_for('dosen.mahasiswa_detail', id=prediction.Prediksi.mahasiswa_id) }}"
+                                    class="text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 transition-colors"
+                                    title="Lihat Detail Mahasiswa">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button data-mahasiswa-id="{{ prediction.Prediksi.mahasiswa_id }}"
+                                    class="update-pred-btn text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300 transition-colors"
+                                    title="Update Prediksi">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                {% if not prediction.Prediksi.label %}
+                                <a href="{{ url_for('dosen.intervensi_form', mahasiswa_id=prediction.Prediksi.mahasiswa_id) }}"
+                                    class="text-red-600 dark:text-red-400 hover:text-red-500 dark:hover:text-red-300 transition-colors"
+                                    title="Buat Intervensi untuk Mahasiswa ini">
+                                    <i class="fas fa-hands-helping"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% if prediction.Prediksi.feature_importance %}
+                    <!-- Modal for feature importance -->
+                    <div id="feature-modal-{{ prediction.Prediksi.id }}"
+                        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 max-w-md w-full relative">
+                            <button data-pred-id="{{ prediction.Prediksi.id }}"
+                                class="close-feature-btn absolute top-2 right-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"><i
+                                    class="fas fa-times"></i></button>
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Feature Importance
+                            </h3>
+                            <ul
+                                class="list-disc list-inside text-sm text-gray-700 dark:text-gray-300 max-h-48 overflow-y-auto">
+                                {% for feature, importance in prediction.Prediksi.feature_importance.items() %}
+                                <li><span class="font-medium">{{ feature }}:</span> <span>{{ '%.4f'|format(importance)
+                                        }}</span></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center">
+                            <div class="flex flex-col items-center justify-center text-gray-400">
+                                <i class="fas fa-inbox text-4xl mb-2"></i>
+                                <p>Tidak ada data prediksi</p>
+                                <p class="text-sm mt-1">Jalankan batch prediction untuk melihat hasil</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if predictions.pages > 1 %}
+        <div
+            class="bg-white dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700">
+            <div class="flex-1 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <p class="text-sm text-gray-700 dark:text-gray-300">
+                        Menampilkan <span class="font-medium text-gray-900 dark:text-gray-100">{{ predictions.first
+                            }}</span> hingga
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ predictions.last }}</span> dari
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ predictions.total }}</span> hasil
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        {% if predictions.has_prev %}
+                        <a href="{{ url_for('dosen.prediksi_list', page=predictions.prev_num, per_page=per_page, filter=filter_mode, status=status_filter) }}"
+                            class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                            <span class="sr-only">Previous</span>
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        {% endif %}
+
+                        {% for page_num in predictions.iter_pages() %}
+                        {% if page_num %}
+                        {% if page_num != predictions.page %}
+                        <a href="{{ url_for('dosen.prediksi_list', page=page_num, per_page=per_page, filter=filter_mode, status=status_filter) }}"
+                            class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                            {{ page_num }}
+                        </a>
+                        {% else %}
+                        <span
+                            class="relative inline-flex items-center px-4 py-2 border border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-sm font-medium text-blue-600 dark:text-blue-400">
+                            {{ page_num }}
+                        </span>
+                        {% endif %}
+                        {% else %}
+                        <span
+                            class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            ...
+                        </span>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if predictions.has_next %}
+                        <a href="{{ url_for('dosen.prediksi_list', page=predictions.next_num, per_page=per_page, filter=filter_mode, status=status_filter) }}"
+                            class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                            <span class="sr-only">Next</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Modal for feature importance
+    function showFeatureModal(predId) {
+        let modalId = 'feature-modal-' + predId;
+        let modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('hidden');
+            // Add event listener to close modal when pressing ESC
+            document.addEventListener('keydown', function escClose(e) {
+                if (e.key === 'Escape') {
+                    closeFeatureModal(predId);
+                    document.removeEventListener('keydown', escClose);
+                }
+            });
+        }
+    }
+
+    function closeFeatureModal(predId) {
+        let modal = document.getElementById('feature-modal-' + predId);
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // Toggle/filter for prediksi terbaru/riwayat
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterMode = document.getElementById('filterMode');
+        filterMode.addEventListener('change', function () {
+            const params = new URLSearchParams(window.location.search);
+            params.set('filter', filterMode.value);
+            // preserve per_page and status
+            const perPage = document.getElementById('perPageSelect').value;
+            const status = document.getElementById('statusFilter').value;
+            params.set('per_page', perPage);
+            if (status) params.set('status', status); else params.delete('status');
+            window.location.search = params.toString();
+        });
+
+        // Set initial values for status filter and per-page from server-side vars
+            try {
+                const statusFilterControl = document.getElementById('statusFilter');
+                if (statusFilterControl) {
+                    statusFilterControl.value = "{{ status_filter|default('') }}";
+                }
+                const perPageControl = document.getElementById('perPageSelect');
+                if (perPageControl) {
+                    perPageControl.value = "{{ per_page|default(25) }}";
+                }
+            } catch (e) {}
+
+        // When status or per-page change, update URL and reload
+        document.getElementById('statusFilter').addEventListener('change', function () {
+            const params = new URLSearchParams(window.location.search);
+            const status = this.value;
+            if (status) params.set('status', status); else params.delete('status');
+            params.set('per_page', document.getElementById('perPageSelect').value);
+            params.set('filter', document.getElementById('filterMode').value);
+            window.location.search = params.toString();
+        });
+
+        document.getElementById('perPageSelect').addEventListener('change', function () {
+            const params = new URLSearchParams(window.location.search);
+            params.set('per_page', this.value);
+            params.set('filter', document.getElementById('filterMode').value);
+            const status = document.getElementById('statusFilter').value;
+            if (status) params.set('status', status); else params.delete('status');
+            window.location.search = params.toString();
+        });
+
+        // Search and filter functionality
+        document.getElementById('searchInput').addEventListener('input', filterTable);
+        document.getElementById('statusFilter').addEventListener('change', filterTable);
+
+        // Delegate clicks for update buttons and feature modal close buttons
+        document.getElementById('predictionsTableWrapper').addEventListener('click', function(e) {
+            const updateBtn = e.target.closest('.update-pred-btn');
+            if (updateBtn) {
+                const mahasiswaId = updateBtn.dataset.mahasiswaId;
+                updatePrediction(e, mahasiswaId, updateBtn);
+                return;
+            }
+
+            const closeBtn = e.target.closest('.close-feature-btn');
+            if (closeBtn) {
+                const predId = closeBtn.dataset.predId;
+                closeFeatureModal(predId);
+                return;
+            }
+        });
+    });
+
+    function filterTable() {
+        const searchValue = document.getElementById('searchInput').value.toLowerCase();
+        const statusValue = document.getElementById('statusFilter').value;
+        const rows = document.querySelectorAll('.prediction-row');
+
+        rows.forEach(function(row) {
+            // After adding "No" column, name is at cell index 1 and NIM at index 2
+            const nameCell = row.cells[1];
+            const nimCell = row.cells[2];
+            const name = nameCell ? nameCell.textContent.toLowerCase() : '';
+            const nim = nimCell ? nimCell.textContent.toLowerCase() : '';
+            const status = row.getAttribute('data-status');
+
+            const matchesSearch = name.includes(searchValue) || nim.includes(searchValue);
+            const matchesStatus = statusValue === '' || status === statusValue;
+
+            row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+        });
+    }
+
+    // Update prediction function
+    function updatePrediction(event, mahasiswaId, btnElement) {
+        const button = btnElement || (event && event.target.closest('button'));
+        if (!button) return;
+        const originalIcon = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        button.disabled = true;
+
+        fetch('{{ url_for("dosen.api_predict") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ mahasiswa_id: mahasiswaId })
+        })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else {
+                    alert('Prediksi berhasil diperbarui: ' + (data.probabilitas * 100).toFixed(1) + '%');
+                    location.reload();
+                }
+            })
+            .catch(function(error) {
+                alert('Terjadi kesalahan: ' + error);
+            })
+            .finally(function() {
+                button.innerHTML = originalIcon;
+                button.disabled = false;
+            });
+    }
+</script>
+{% endblock %}

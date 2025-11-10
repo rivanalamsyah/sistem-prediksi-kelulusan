@@ -1,0 +1,240 @@
+<!-- Success Modal -->
+<div id="successModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3 text-center">
+            <div
+                class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/30">
+                <i class="fas fa-check text-green-600 dark:text-green-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mt-4" id="successTitle">Berhasil!</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500 dark:text-gray-400" id="successMessage">
+                    Operasi berhasil dilakukan.
+                </p>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button id="successOkBtn"
+                    class="px-4 py-2 bg-green-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-300 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Error Modal -->
+<div id="errorModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30">
+                <i class="fas fa-times text-red-600 dark:text-red-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mt-4" id="errorTitle">Gagal!</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500 dark:text-gray-400" id="errorMessage">
+                    Terjadi kesalahan saat melakukan operasi.
+                </p>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button id="errorOkBtn"
+                    class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-300 transition-colors">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3 text-center">
+            <div
+                class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
+                <i class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mt-4" id="confirmTitle">Konfirmasi</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500 dark:text-gray-400" id="confirmMessage">
+                    Apakah Anda yakin ingin melakukan operasi ini?
+                </p>
+            </div>
+            <div class="flex items-center px-4 py-3 space-x-2">
+                <button id="confirmCancelBtn"
+                    class="px-4 py-2 bg-gray-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
+                    Batal
+                </button>
+                <button id="confirmOkBtn"
+                    class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-colors">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div id="loadingModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3 text-center">
+            <div
+                class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                <i class="fas fa-spinner fa-spin text-blue-600 dark:text-blue-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mt-4">Memproses...</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500 dark:text-gray-400" id="loadingMessage">
+                    Mohon tunggu sebentar.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Modal Management System
+    class ModalManager {
+        constructor() {
+            this.initializeModals();
+        }
+
+        initializeModals() {
+            // Success Modal
+            this.successModal = document.getElementById('successModal');
+            this.successOkBtn = document.getElementById('successOkBtn');
+
+            // Error Modal
+            this.errorModal = document.getElementById('errorModal');
+            this.errorOkBtn = document.getElementById('errorOkBtn');
+
+            // Confirm Modal
+            this.confirmModal = document.getElementById('confirmModal');
+            this.confirmOkBtn = document.getElementById('confirmOkBtn');
+            this.confirmCancelBtn = document.getElementById('confirmCancelBtn');
+
+            // Loading Modal
+            this.loadingModal = document.getElementById('loadingModal');
+
+            // Event listeners
+            this.successOkBtn?.addEventListener('click', () => this.hideSuccess());
+            this.errorOkBtn?.addEventListener('click', () => this.hideError());
+            this.confirmCancelBtn?.addEventListener('click', () => this.hideConfirm());
+
+            // Close modals when clicking outside
+            [this.successModal, this.errorModal, this.confirmModal].forEach(modal => {
+                modal?.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        this.hideAll();
+                    }
+                });
+            });
+        }
+
+        showSuccess(title = 'Berhasil!', message = 'Operasi berhasil dilakukan.') {
+            document.getElementById('successTitle').textContent = title;
+            document.getElementById('successMessage').textContent = message;
+            this.successModal.classList.remove('hidden');
+        }
+
+        hideSuccess() {
+            this.successModal.classList.add('hidden');
+        }
+
+        showError(title = 'Gagal!', message = 'Terjadi kesalahan saat melakukan operasi.') {
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMessage').textContent = message;
+            this.errorModal.classList.remove('hidden');
+        }
+
+        hideError() {
+            this.errorModal.classList.add('hidden');
+        }
+
+        showConfirm(title = 'Konfirmasi', message = 'Apakah Anda yakin?', onConfirm = null) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+
+            // Remove previous event listeners
+            const newConfirmBtn = this.confirmOkBtn.cloneNode(true);
+            this.confirmOkBtn.parentNode.replaceChild(newConfirmBtn, this.confirmOkBtn);
+            this.confirmOkBtn = newConfirmBtn;
+
+            // Add new event listener
+            this.confirmOkBtn.addEventListener('click', () => {
+                this.hideConfirm();
+                if (onConfirm) onConfirm();
+            });
+
+            this.confirmModal.classList.remove('hidden');
+        }
+
+        hideConfirm() {
+            this.confirmModal.classList.add('hidden');
+        }
+
+        showLoading(message = 'Mohon tunggu sebentar.') {
+            document.getElementById('loadingMessage').textContent = message;
+            this.loadingModal.classList.remove('hidden');
+        }
+
+        hideLoading() {
+            this.loadingModal.classList.add('hidden');
+        }
+
+        hideAll() {
+            [this.successModal, this.errorModal, this.confirmModal, this.loadingModal].forEach(modal => {
+                modal?.classList.add('hidden');
+            });
+        }
+    }
+
+    // Initialize modal manager
+    let modalManager;
+    document.addEventListener('DOMContentLoaded', function () {
+        modalManager = new ModalManager();
+
+        // Check for flash messages and show appropriate modals
+        const flashMessages = document.querySelectorAll('.flash-message');
+        flashMessages.forEach(flash => {
+            const category = flash.dataset.category;
+            const message = flash.textContent.trim();
+
+            if (category === 'success') {
+                modalManager.showSuccess('Berhasil!', message);
+            } else if (category === 'error' || category === 'danger') {
+                modalManager.showError('Gagal!', message);
+            }
+
+            // Remove flash message from DOM
+            flash.remove();
+        });
+    });
+
+    // Utility functions for CRUD operations
+    function confirmDelete(url, itemName = 'item ini') {
+        modalManager.showConfirm(
+            'Konfirmasi Penghapusan',
+            `Apakah Anda yakin ingin menghapus ${itemName}? Tindakan ini tidak dapat dibatalkan.`,
+            () => {
+                modalManager.showLoading('Menghapus data...');
+                window.location.href = url;
+            }
+        );
+    }
+
+    function submitFormWithModal(formId, successMessage = 'Data berhasil disimpan.') {
+        const form = document.getElementById(formId);
+        if (form) {
+            modalManager.showLoading('Menyimpan data...');
+
+            // Add hidden field to track form submission
+            const hiddenField = document.createElement('input');
+            hiddenField.type = 'hidden';
+            hiddenField.name = 'modal_submit';
+            hiddenField.value = '1';
+            form.appendChild(hiddenField);
+
+            form.submit();
+        }
+    }
+</script>

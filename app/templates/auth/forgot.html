@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lupa Password - Sistem Prediksi Kelulusan</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1d2858 0%, #33174e 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .icon-container:hover {
+            transform: rotate(6deg) scale(1.05);
+        }
+
+        .icon-container i {
+            font-size: 32px;
+            color: white;
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+        }
+
+        .info-text {
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .form-container {
+            margin-top: 28px;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 24px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            font-size: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        /* Styling khusus untuk tombol submit dari WTForms */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .help-text {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .help-text i {
+            margin-right: 6px;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .back-link a {
+            color: #a3bffa;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: color 0.2s ease;
+        }
+
+        .back-link a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .back-link i {
+            margin-right: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .glass-effect {
+                padding: 24px 20px;
+            }
+
+            .icon-container {
+                width: 70px;
+                height: 70px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            .input-field {
+                padding: 12px 14px 12px 42px;
+                font-size: 14px;
+            }
+
+            .input-icon {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="glass-effect">
+            <div class="header">
+                <div class="icon-container">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h2>Lupa Password?</h2>
+                <p class="subtitle">Jangan khawatir, kami siap membantu Anda</p>
+                <p class="info-text">Masukkan email Anda, kami akan mengirimkan tautan untuk reset password</p>
+            </div>
+
+            <form class="form-container" action="{{ url_for('auth.forgot_password') }}" method="POST">
+                {{ form.hidden_tag() }}
+                <!-- Email Field -->
+                <div class="input-container">
+                    <i class="fas fa-envelope input-icon"></i>
+                    {{ form.email(class="input-field", placeholder="Masukkan Email", required=True) }}
+                </div>
+
+                <!-- Submit Button -->
+                {{ form.submit(class="btn-submit") }}
+            </form>
+
+            <!-- Help Text -->
+            <div class="help-text">
+                <p><i class="fas fa-info-circle"></i>Jika tidak menerima email dalam beberapa menit, periksa folder spam
+                    Anda</p>
+            </div>
+
+            <!-- Back to Login -->
+            <div class="back-link">
+                <a href="{{ url_for('auth.login') }}">
+                    <i class="fas fa-arrow-left"></i>
+                    Kembali ke halaman login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Efek interaktif ikon input
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('focus', function () {
+                this.parentElement.querySelector('.input-icon').style.color = 'white';
+            });
+            input.addEventListener('blur', function () {
+                this.parentElement.querySelector('.input-icon').style.color = 'rgba(255, 255, 255, 0.7)';
+            });
+        });
+    </script>
+</body>
+
+</html>

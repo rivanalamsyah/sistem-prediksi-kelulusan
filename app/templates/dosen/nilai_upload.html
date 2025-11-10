@@ -1,0 +1,716 @@
+{% extends "base.html" %}
+{% block title %}Upload Data Mahasiswa{% endblock %}
+
+{% block page_title %}Upload Data Mahasiswa{% endblock %}
+{% block page_subtitle %}Upload data mahasiswa untuk analisis prediksi kelulusan{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <!-- Upload Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <div class="p-6">
+            <div class="text-center mb-6">
+                <div
+                    class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-cloud-upload-alt text-blue-600 dark:text-blue-400 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Upload Data Mahasiswa</h1>
+                <p class="text-gray-600 dark:text-gray-400 mt-1">Upload data mahasiswa dalam format Excel/CSV untuk
+                    prediksi kelulusan</p>
+            </div>
+
+            <!-- Upload Form -->
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {{ form.hidden_tag() }}
+
+                <!-- File Upload Area -->
+                <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-blue-400 dark:hover:border-blue-500 transition-colors cursor-pointer"
+                    onclick="document.getElementById('file').click()">
+                    <div class="space-y-4">
+                        <div
+                            class="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto">
+                            <i class="fas fa-file-excel text-green-600 dark:text-green-400 text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                <span class="text-blue-600 dark:text-blue-400 font-medium">Klik untuk memilih
+                                    file</span>
+                                <span class="text-gray-500 dark:text-gray-400"> atau drag & drop</span>
+                            </p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                Format: .xlsx, .xls, .csv (Maksimal 10MB)
+                            </p>
+                        </div>
+                    </div>
+                    <input type="file" name="file" id="file" accept=".xlsx,.xls,.csv" class="hidden"
+                        onchange="handleFileSelect(this)">
+                </div>
+
+                <!-- File Info -->
+                <div id="file-info" class="hidden bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 mt-3">
+                    <div class="flex items-center">
+                        <i class="fas fa-file text-blue-600 dark:text-blue-400 mr-3"></i>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-blue-900 dark:text-blue-100" id="file-name"></p>
+                            <p class="text-xs text-blue-700 dark:text-blue-300" id="file-size"></p>
+                        </div>
+                        <button type="button" onclick="clearFile()"
+                            class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- File Preview -->
+                <div id="file-preview" class="hidden bg-white dark:bg-gray-800 rounded-lg p-4 mt-3 border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                    <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">Preview data (baris paling atas)</h4>
+                    <div id="preview-table-container" class="text-xs"></div>
+                </div>
+
+                <!-- Options -->
+                <!-- <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Opsi
+                    </label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="run_predict" value="true" checked
+                                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Jalankan prediksi setelah
+                                upload</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="update_existing" value="true"
+                                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded">
+                            <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Update data mahasiswa yang sudah
+                                ada</span>
+                        </label>
+                    </div>
+                </div> -->
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end gap-3 pt-4">
+                    <a href="{{ url_for('dosen.mahasiswa_list') }}"
+                        class="inline-flex items-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-times mr-2"></i>
+                        Batal
+                    </a>
+                    <button type="submit" id="upload-btn" disabled
+                        class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 opacity-70 disabled:opacity-50"
+                        title="Pilih file terlebih dahulu untuk mengaktifkan">
+                        <i class="fas fa-upload mr-2"></i>
+                        Upload Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Template Download Section -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mt-6">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Download Template</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Excel Template -->
+            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-file-excel text-green-600 dark:text-green-400"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 dark:text-gray-100">Template Excel</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Format .xlsx</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Template Excel dengan kolom berikut:
+                </p>
+                <div class="overflow-x-auto mb-4">
+                    <table class="min-w-max text-xs border border-gray-200 dark:border-gray-600 rounded">
+                        <thead>
+                            <tr class="bg-gray-100 dark:bg-gray-700">
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">nim*</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">nama*</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPK</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">TotalSKS</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">SemesterAktif</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS1</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS2</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS3</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS4</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS5</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS6</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS7</th>
+                                <th class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">IPS8</th>
+                                <th class="px-2 py-1">status_aktif</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">12345678</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">Nama Mahasiswa</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.45</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">144</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">8</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.50</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.40</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.60</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.55</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.70</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.80</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">3.90</td>
+                                <td class="px-2 py-1 border-r border-gray-200 dark:border-gray-600">4.00</td>
+                                <td class="px-2 py-1">aktif</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{{ url_for('dosen.download_template', format='xlsx') }}"
+                    class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg transition-colors"
+                    download
+                    >
+                    <i class="fas fa-download mr-2"></i>
+                    Download Excel
+                </a>
+            </div>
+
+            <!-- CSV Template -->
+            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-file-csv text-blue-600 dark:text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 dark:text-gray-100">Template CSV</h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">Format .csv</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Template CSV dengan kolom berikut:
+                </p>
+                <div class="overflow-x-auto mb-4">
+                    <code class="block bg-gray-100 dark:bg-gray-700 p-2 rounded text-xs whitespace-pre">nim,nama,IPK,TotalSKS,SemesterAktif,IPS1,IPS2,IPS3,IPS4,IPS5,IPS6,IPS7,IPS8,status_aktif
+12345678,Nama Mahasiswa,3.45,144,8,3.50,3.40,3.60,3.55,3.70,3.80,3.90,4.00,aktif</code>
+                </div>
+                <a href="{{ url_for('dosen.download_template', format='csv') }}"
+                    class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors"
+                    download
+                    >
+                    <i class="fas fa-download mr-2"></i>
+                    Download CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- Required Columns -->
+        <div class="mt-8 bg-gray-50 dark:bg-gray-700 rounded-lg p-6">
+            <h4 class="font-medium text-gray-900 dark:text-gray-100 mb-4">
+                <i class="fas fa-list-alt mr-2"></i>
+                Kolom yang Diperlukan
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400">
+                <div class="space-y-2">
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>nim (wajib)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>nama (wajib)</span>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>IPK</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>TotalSKS</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>SemesterAktif</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>IPS1-IPS8</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        <span>status_aktif</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Uploads -->
+    <div class="mt-8">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Upload Terbaru</h3>
+            </div>
+            <div class="p-6">
+                {% if recent_uploads %}
+                <div class="space-y-4">
+                    {% for upload in recent_uploads %}
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="flex items-center">
+                            <div
+                                class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-file-excel text-green-600 dark:text-green-400"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900 dark:text-gray-100">{{ upload.filename }}</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">
+                                    {{ upload.record_count }} data • {{ upload.file_size }} • {{
+                                    upload.upload_time|timesince }} yang lalu
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                                <i class="fas fa-check mr-1"></i>Berhasil
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-8">
+                    <i class="fas fa-inbox text-3xl text-gray-400 dark:text-gray-500 mb-4"></i>
+                    <p class="text-gray-600 dark:text-gray-400">Belum ada upload data</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+            <div class="mt-3 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 dark:bg-green-900/30">
+                    <i class="fas fa-check text-green-600 dark:text-green-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100 mt-4" id="success-modal-title">Upload Berhasil!</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500 dark:text-gray-400" id="success-modal-message">
+                        Data mahasiswa telah berhasil diupload dan disimpan ke sistem.
+                    </p>
+                    <div id="upload-stats" class="mt-3 text-xs text-gray-600 dark:text-gray-400 hidden">
+                        <p>Total data: <span id="total-count">0</span></p>
+                        <p>Berhasil: <span id="success-count">0</span></p>
+                        <p>Gagal: <span id="failed-count">0</span></p>
+                    </div>
+                </div>
+                <div class="items-center px-4 py-3 space-y-2">
+                    <button id="view-data-btn" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-base font-medium rounded-md w-full shadow-sm focus:outline-none focus:ring-2 focus:ring-green-300">
+                        Lihat Data Mahasiswa
+                    </button>
+                    <button id="success-modal-close-btn" class="px-4 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 text-base font-medium rounded-md w-full shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-300">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-gray-800">
+            <div class="mt-3 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 dark:bg-red-900/30">
+                    <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100 mt-4" id="error-modal-title">Upload Gagal!</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500 dark:text-gray-400" id="error-modal-message">
+                        Terjadi kesalahan saat mengupload data.
+                    </p>
+                    <div id="error-details" class="mt-3 text-xs text-left text-red-600 dark:text-red-400 max-h-32 overflow-y-auto hidden">
+                        <p class="font-medium">Detail Error:</p>
+                        <ul id="error-list" class="list-disc list-inside mt-1"></ul>
+                    </div>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="error-modal-close-btn" class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-300">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Third-party libs for client-side parsing: PapaParse for CSV, SheetJS for Excel -->
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.2/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<script>
+    // File upload handling
+    function handleFileSelect(input) {
+        const file = input.files[0];
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const filePreview = document.getElementById('file-preview');
+        const previewContainer = document.getElementById('preview-table-container');
+        const uploadBtn = document.getElementById('upload-btn');
+
+        if (!file) {
+            clearFile();
+            return;
+        }
+
+        // Validate file type and size
+        const validExtensions = ['.xlsx', '.xls', '.csv'];
+        const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
+        if (!validExtensions.includes(fileExtension)) {
+            alert('Hanya file Excel (.xlsx, .xls) atau CSV (.csv) yang diperbolehkan');
+            clearFile();
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            alert('Ukuran file terlalu besar. Maksimal 10MB');
+            clearFile();
+            return;
+        }
+
+        // Update file info UI
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileInfo.classList.remove('hidden');
+
+        // Enable upload button
+        uploadBtn.disabled = false;
+        uploadBtn.classList.remove('opacity-70');
+        uploadBtn.removeAttribute('title');
+
+        // Clear previous preview
+        previewContainer.innerHTML = '';
+        filePreview.classList.add('hidden');
+
+        // Parse file for preview (first 10 rows)
+        const maxPreviewRows = 10;
+        if (fileExtension === '.csv') {
+            // Use PapaParse
+            Papa.parse(file, {
+                header: true,
+                preview: maxPreviewRows,
+                dynamicTyping: false,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    renderPreviewTable(results.meta.fields || Object.keys(results.data[0] || {}), results.data.slice(0, maxPreviewRows));
+                },
+                error: function(err) {
+                    console.error('CSV parse error', err);
+                }
+            });
+        } else {
+            // Excel - use SheetJS
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const sheetJson = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    // sheetJson is array of arrays; use first row as headers
+                    const headers = sheetJson.length > 0 ? sheetJson[0] : [];
+                    const rows = [];
+                    for (let i = 1; i < Math.min(sheetJson.length, maxPreviewRows + 1); i++) {
+                        const rowArr = sheetJson[i];
+                        const obj = {};
+                        for (let j = 0; j < headers.length; j++) {
+                            obj[headers[j] || `col_${j}`] = rowArr && rowArr[j] !== undefined ? rowArr[j] : '';
+                        }
+                        rows.push(obj);
+                    }
+                    renderPreviewTable(headers, rows);
+                } catch (err) {
+                    console.error('Excel parse error', err);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderPreviewTable(headers, rows) {
+            if (!headers || headers.length === 0) {
+                previewContainer.innerHTML = '<div class="text-sm text-gray-600">Tidak ada header/kolom yang terdeteksi</div>';
+                filePreview.classList.remove('hidden');
+                return;
+            }
+            let html = '<table class="min-w-full text-xs border-collapse">';
+            html += '<thead><tr class="bg-gray-100 dark:bg-gray-700">';
+            headers.forEach(h => {
+                html += `<th class="px-2 py-1 border border-gray-200 dark:border-gray-600">${h}</th>`;
+            });
+            html += '</tr></thead>';
+            html += '<tbody>';
+            if (rows.length === 0) {
+                html += '<tr><td class="px-2 py-1" colspan="' + headers.length + '">Tidak ada data</td></tr>';
+            } else {
+                rows.forEach(r => {
+                    html += '<tr class="hover:bg-gray-50 dark:hover:bg-gray-700">';
+                    headers.forEach(h => {
+                        const cell = r[h] !== undefined && r[h] !== null ? String(r[h]) : '';
+                        html += `<td class="px-2 py-1 border border-gray-100 dark:border-gray-700">${cell}</td>`;
+                    });
+                    html += '</tr>';
+                });
+            }
+            html += '</tbody></table>';
+            previewContainer.innerHTML = html;
+            filePreview.classList.remove('hidden');
+        }
+    }
+
+    function clearFile() {
+        const fileInput = document.getElementById('file');
+        const fileInfo = document.getElementById('file-info');
+        const filePreview = document.getElementById('file-preview');
+        const previewContainer = document.getElementById('preview-table-container');
+        const uploadBtn = document.getElementById('upload-btn');
+
+        fileInput.value = '';
+        fileInfo.classList.add('hidden');
+        filePreview.classList.add('hidden');
+        previewContainer.innerHTML = '';
+
+        // Disable upload button
+        uploadBtn.disabled = true;
+        uploadBtn.classList.add('opacity-70');
+        uploadBtn.setAttribute('title', 'Pilih file terlebih dahulu untuk mengaktifkan');
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Drag and drop functionality
+    const dropArea = document.querySelector('.border-dashed');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        dropArea.classList.add('border-blue-400', 'dark:border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+    }
+
+    function unhighlight(e) {
+        dropArea.classList.remove('border-blue-400', 'dark:border-blue-500', 'bg-blue-50', 'dark:bg-blue-900/20');
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+
+        if (files.length > 0) {
+            const fileInput = document.getElementById('file');
+            fileInput.files = files;
+            handleFileSelect(fileInput);
+        }
+    }
+
+    // Form validation and AJAX submission with modal
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const successModal = document.getElementById('success-modal');
+        const errorModal = document.getElementById('error-modal');
+        const successModalCloseBtn = document.getElementById('success-modal-close-btn');
+        const errorModalCloseBtn = document.getElementById('error-modal-close-btn');
+        const viewDataBtn = document.getElementById('view-data-btn');
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const fileInput = document.getElementById('file');
+            if (!fileInput.files.length) {
+                alert('Pilih file data mahasiswa terlebih dahulu');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-upload mr-2"></i>Upload Data';
+
+                if (data.success) {
+                    // Update success modal with data
+                    document.getElementById('success-modal-title').textContent = 'Upload Berhasil!';
+                    document.getElementById('success-modal-message').textContent = (data.message || 'Data mahasiswa telah berhasil diupload dan disimpan ke sistem. Data juga sudah terupdate di tabel manajemen mahasiswa.');
+
+                    // Show upload stats if available
+                    const uploadStats = document.getElementById('upload-stats');
+                    if (data.total || data.success_count || data.failed_count) {
+                        document.getElementById('total-count').textContent = data.total || 0;
+                        document.getElementById('success-count').textContent = data.success_count || 0;
+                        document.getElementById('failed-count').textContent = data.failed_count || 0;
+                        uploadStats.classList.remove('hidden');
+                    } else {
+                        uploadStats.classList.add('hidden');
+                    }
+
+                    successModal.classList.remove('hidden');
+                    clearFile();
+
+                    // Refresh recent uploads section
+                    fetchRecentUploads();
+
+                    // Otomatis redirect ke halaman mahasiswa setelah 2 detik
+                    setTimeout(function() {
+                        window.location.href = '/dosen/mahasiswa';
+                    }, 2000);
+                } else {
+                    // Show error modal
+                    document.getElementById('error-modal-title').textContent = 'Upload Gagal!';
+                    document.getElementById('error-modal-message').textContent = data.error || 'Terjadi kesalahan saat mengupload data.';
+
+                    // Show error details if available
+                    const errorDetails = document.getElementById('error-details');
+                    const errorList = document.getElementById('error-list');
+                    if (data.errors && data.errors.length > 0) {
+                        errorList.innerHTML = '';
+                        data.errors.forEach(error => {
+                            const li = document.createElement('li');
+                            li.textContent = error;
+                            errorList.appendChild(li);
+                        });
+                        errorDetails.classList.remove('hidden');
+                    } else {
+                        errorDetails.classList.add('hidden');
+                    }
+
+                    errorModal.classList.remove('hidden');
+                }
+
+                // Fungsi untuk fetch recent uploads (AJAX)
+                function fetchRecentUploads() {
+                    fetch('/nilai_upload/recent_uploads', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(res => res.json())
+                        .then(data => {
+                            const container = document.querySelector('.mt-8 .p-6');
+                            if (data && data.uploads && data.uploads.length > 0) {
+                                let html = '<div class="space-y-4">';
+                                data.uploads.forEach(upload => {
+                                    html += `<div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mr-4">
+                                                <i class="fas fa-file-excel text-green-600 dark:text-green-400"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-900 dark:text-gray-100">${upload.filename}</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">${upload.record_count} data • ${upload.file_size} • ${upload.upload_time} yang lalu</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                                                <i class="fas fa-check mr-1"></i>Berhasil
+                                            </span>
+                                        </div>
+                                    </div>`;
+                                });
+                                html += '</div>';
+                                container.innerHTML = html;
+                            } else {
+                                container.innerHTML = `<div class="text-center py-8"><i class="fas fa-inbox text-3xl text-gray-400 dark:text-gray-500 mb-4"></i><p class="text-gray-600 dark:text-gray-400">Belum ada upload data</p></div>`;
+                            }
+                        });
+                }
+            })
+            .catch(error => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-upload mr-2"></i>Upload Data';
+                console.error('Upload error:', error);
+
+                // Show generic error modal
+                document.getElementById('error-modal-title').textContent = 'Upload Gagal!';
+                document.getElementById('error-modal-message').textContent = 'Terjadi kesalahan saat mengupload file. Silakan coba lagi.';
+                document.getElementById('error-details').classList.add('hidden');
+                errorModal.classList.remove('hidden');
+            });
+        });
+
+        // Modal close handlers
+        successModalCloseBtn.addEventListener('click', function () {
+            successModal.classList.add('hidden');
+        });
+
+        errorModalCloseBtn.addEventListener('click', function () {
+            errorModal.classList.add('hidden');
+        });
+
+        // View data button handler
+        viewDataBtn.addEventListener('click', function () {
+            window.location.href = '/dosen/mahasiswa';
+        });
+
+        // Close modals when clicking outside
+        successModal.addEventListener('click', function (e) {
+            if (e.target === successModal) {
+                successModal.classList.add('hidden');
+            }
+        });
+
+        errorModal.addEventListener('click', function (e) {
+            if (e.target === errorModal) {
+                errorModal.classList.add('hidden');
+            }
+        });
+    });
+</script>
+
+<style>
+    .border-dashed {
+        transition: all 0.3s ease;
+    }
+
+    .border-dashed:hover {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+    }
+
+    .dark .border-dashed:hover {
+        border-color: #60a5fa;
+        background-color: rgba(59, 130, 246, 0.1);
+    }
+</style>
+{% endblock %}

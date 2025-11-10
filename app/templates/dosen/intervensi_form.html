@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center">
+                <span class="inline-flex items-center justify-center w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg mr-2">
+                    <i class="fas fa-hands-helping text-blue-600 dark:text-blue-400"></i>
+                </span>
+                {{ title }}
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Formulir Intervensi Mahasiswa</p>
+        </div>
+        <a href="{{ url_for('dosen.intervensi_list') }}"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg transition-colors">
+            <i class="fas fa-arrow-left mr-2"></i>Kembali
+        </a>
+    </div>
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <form id="intervensiForm" method="POST" class="p-6 space-y-8">
+        {{ form.hidden_tag() }}
+
+        <!-- Section: Informasi Intervensi -->
+        <div class="space-y-6">
+            <div class="flex items-center space-x-3 mb-2">
+                <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-info-circle text-indigo-600 dark:text-indigo-400"></i>
+                </div>
+                <h4 class="text-lg font-medium text-gray-900 dark:text-gray-100">Informasi Intervensi</h4>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="mahasiswa_id">
+                        Mahasiswa <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.mahasiswa_id(class="block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors") }}
+                    {% if form.mahasiswa_id.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.mahasiswa_id.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="status">
+                        Status Intervensi
+                    </label>
+                    {{ form.status(class="block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors cursor-pointer") }}
+                    {% if form.status.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.status.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="judul">
+                        Judul Intervensi <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.judul(class='block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors', placeholder='Masukkan judul intervensi') }}
+                    {% if form.judul.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.judul.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" for="deskripsi">
+                        Deskripsi Intervensi
+                    </label>
+                    {{ form.deskripsi(class='block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors', placeholder='Jelaskan detail intervensi yang akan dilakukan', rows='4') }}
+                    {% if form.deskripsi.errors %}
+                    <div class="mt-2 text-sm text-red-600 dark:text-red-400">
+                        {{ form.deskripsi.errors[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+            <a href="{{ url_for('dosen.intervensi_list') }}"
+                class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                <i class="fas fa-times mr-2"></i>
+                Batal
+            </a>
+            <button id="saveBtn" type="button"
+                class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors transform hover:scale-105">
+                <i class="fas fa-save mr-2"></i>
+                Simpan Intervensi
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmationModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-gray-800 border-gray-700">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                <i class="fas fa-save text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg leading-6 font-medium text-gray-100 mt-4">Konfirmasi Simpan</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-400">
+                    Apakah Anda yakin ingin menyimpan perubahan intervensi?
+                </p>
+            </div>
+            <div class="flex items-center px-4 py-3">
+                <button id="cancelBtn" class="px-4 py-2 bg-gray-600 text-gray-200 text-base font-medium rounded-md w-full mr-2 shadow-sm hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                    Batal
+                </button>
+                <button id="confirmBtn" class="px-4 py-2 bg-blue-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('intervensiForm');
+        const modal = document.getElementById('confirmationModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Show modal on save button click
+        saveBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            modal.classList.remove('hidden');
+        });
+
+        // Cancel button - hide modal
+        cancelBtn.addEventListener('click', function () {
+            modal.classList.add('hidden');
+        });
+
+        // Confirm button - submit form and redirect
+        confirmBtn.addEventListener('click', function () {
+            modal.classList.add('hidden');
+            form.submit();
+        });
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+
+        // Character counter for textarea
+        const textarea = document.querySelector('textarea');
+        if (textarea) {
+            const counter = document.createElement('div');
+            counter.className = 'text-sm text-gray-500 mt-1 text-right';
+            counter.textContent = '0 karakter';
+            textarea.parentNode.appendChild(counter);
+
+            textarea.addEventListener('input', function () {
+                counter.textContent = this.value.length + ' karakter';
+
+                if (this.value.length > 1000) {
+                    counter.classList.add('text-red-400');
+                    counter.classList.remove('text-gray-500');
+                } else {
+                    counter.classList.remove('text-red-400');
+                    counter.classList.add('text-gray-500');
+                }
+            });
+
+            textarea.dispatchEvent(new Event('input'));
+        }
+    });
+</script>
+{% endblock %}

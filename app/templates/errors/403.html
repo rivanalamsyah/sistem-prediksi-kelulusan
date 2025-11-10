@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Akses Ditolak</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .shake {
+            animation: shake 0.9s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+
+<body
+    class="h-full bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 dark:from-yellow-800 dark:via-orange-700 dark:to-red-900 text-white transition-colors duration-300">
+
+    <!-- Dark mode toggle -->
+    <div class="absolute top-4 right-4">
+        <button onclick="toggleTheme()" class="p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors">
+            <i class="fas fa-moon dark:hidden"></i>
+            <i class="fas fa-sun hidden dark:block"></i>
+        </button>
+    </div>
+
+    <div class="min-h-full flex items-center justify-center px-6 py-12">
+        <div class="max-w-lg w-full text-center space-y-8">
+
+            <!-- Illustration -->
+            <div class="shake">
+                <div
+                    class="w-40 h-40 mx-auto bg-white/20 dark:bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md shadow-lg">
+                    <i class="fas fa-lock text-6xl text-white/90"></i>
+                </div>
+            </div>
+
+            <!-- Title & Description -->
+            <div>
+                <h1 class="text-7xl font-extrabold drop-shadow">403</h1>
+                <h2 class="text-2xl font-semibold mt-2">Akses Ditolak</h2>
+                <p class="text-white/80 mt-3">
+                    Anda tidak memiliki izin untuk mengakses halaman ini.<br>
+                    Jika ini seharusnya akses yang valid, hubungi administrator atau lakukan login dengan akun yang sesuai.
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="space-y-4">
+                <a href="{{ url_for('core.index') }}"
+                    class="inline-flex items-center px-6 py-3 rounded-lg text-yellow-600 bg-white font-medium hover:scale-105 transition transform">
+                    <i class="fas fa-home mr-2"></i> Kembali ke Beranda
+                </a>
+
+                <div class="flex justify-center space-x-4">
+                    <a href="{{ url_for('auth.login') }}"
+                        class="inline-flex items-center px-4 py-2 border border-white/30 rounded-lg text-sm font-medium hover:bg-white/10 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Login
+                    </a>
+                    <button onclick="history.back()"
+                        class="inline-flex items-center px-4 py-2 border border-white/30 rounded-lg text-sm font-medium hover:bg-white/10 transition">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali
+                    </button>
+                </div>
+            </div>
+
+            <!-- Help Text -->
+            <p class="text-sm text-white/70 mt-6">
+                <i class="fas fa-info-circle mr-1"></i>
+                Jika Anda yakin ini kesalahan, hubungi administrator sistem.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const theme = localStorage.getItem('theme') || 'light';
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains('dark');
+            if (isDark) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Intervensi{% endblock %}
+
+{% block page_title %}Intervensi{% endblock %}
+{% block page_subtitle %}Rencana intervensi dan bimbingan dari dosen{% endblock %}
+
+{% block content %}
+<!-- Header Actions -->
+<div class="mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Intervensi</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">Rencana intervensi dan bimbingan dari dosen</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="refreshInterventions()"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                <i class="fas fa-sync-alt mr-2"></i>
+                Refresh
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-gray-200 dark:border-gray-700">
+        <div class="p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Intervensi</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-gray-100">{{ interventions|length }}</p>
+                    <p class="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                        <i class="fas fa-tasks mr-1"></i>Semua intervensi
+                    </p>
+                </div>
+                <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-tasks text-blue-600 dark:text-blue-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-gray-200 dark:border-gray-700">
+        <div class="p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Perlu Ditindak Lanjuti</p>
+                    <p class="text-3xl font-bold text-yellow-600 dark:text-yellow-400">{{ interventions|selectattr('status', 'equalto', 'OPEN')|list|length }}</p>
+                    <p class="text-xs text-yellow-600 dark:text-yellow-400 mt-1">
+                        <i class="fas fa-hourglass-start mr-1"></i>Menunggu tindakan
+                    </p>
+                </div>
+                <div class="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-hourglass-start text-yellow-600 dark:text-yellow-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 border border-gray-200 dark:border-gray-700">
+        <div class="p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Selesai</p>
+                    <p class="text-3xl font-bold text-green-600 dark:text-green-400">{{ interventions|selectattr('status', 'equalto', 'DONE')|list|length }}</p>
+                    <p class="text-xs text-green-600 dark:text-green-400 mt-1">
+                        <i class="fas fa-check-circle mr-1"></i>Telah diselesaikan
+                    </p>
+                </div>
+                <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-check-circle text-green-600 dark:text-green-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6">
+    <div class="p-6">
+        <form method="GET" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Status Filter -->
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-filter mr-2"></i>Status
+                    </label>
+                    <select name="status" 
+                            id="status"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                        <option value="">Semua Status</option>
+                        <option value="OPEN" {% if request.args.get('status') == 'OPEN' %}selected{% endif %}>Perlu Ditindak</option>
+                        <option value="IN_PROGRESS" {% if request.args.get('status') == 'IN_PROGRESS' %}selected{% endif %}>Dalam Proses</option>
+                        <option value="DONE" {% if request.args.get('status') == 'DONE' %}selected{% endif %}>Selesai</option>
+                    </select>
+                </div>
+                <!-- Priority Filter -->
+                <div>
+                    <label for="priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-flag mr-2"></i>Prioritas
+                    </label>
+                    <select name="priority" 
+                            id="priority"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                        <option value="">Semua Prioritas</option>
+                        <option value="HIGH" {% if request.args.get('priority') == 'HIGH' %}selected{% endif %}>Tinggi</option>
+                        <option value="MEDIUM" {% if request.args.get('priority') == 'MEDIUM' %}selected{% endif %}>Sedang</option>
+                        <option value="LOW" {% if request.args.get('priority') == 'LOW' %}selected{% endif %}>Rendah</option>
+                    </select>
+                </div>
+
+                <!-- Sort By -->
+                <div>
+                    <label for="sort" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        <i class="fas fa-sort mr-2"></i>Urutkan
+                    </label>
+                    <select name="sort" 
+                            id="sort"
+                            class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors">
+                        <option value="created_desc" {% if request.args.get('sort') == 'created_desc' %}selected{% endif %}>Terbaru</option>
+                        <option value="created_asc" {% if request.args.get('sort') == 'created_asc' %}selected{% endif %}>Terlama</option>
+                        <option value="priority_desc" {% if request.args.get('sort') == 'priority_desc' %}selected{% endif %}>Prioritas Tinggi</option>
+                        <option value="deadline_asc" {% if request.args.get('sort') == 'deadline_asc' %}selected{% endif %}>Deadline Terdekat</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                <button type="submit" 
+                        class="inline-flex items-center justify-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    <i class="fas fa-search mr-2"></i>
+                    Filter
+                </button>
+                <a href="{{ url_for('mahasiswa.intervensi_list') }}"
+                   class="inline-flex items-center justify-center px-6 py-3 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                    <i class="fas fa-redo mr-2"></i>
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Interventions List -->
+{% if interventions %}
+<div class="space-y-6">
+    {% for intervention in interventions %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300">
+        <div class="p-6">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <!-- Intervention Info -->
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ intervention.judul }}</h3>
+                        {% if intervention.prioritas == 'HIGH' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>Tinggi
+                            </span>
+                        {% elif intervention.prioritas == 'MEDIUM' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400">
+                                <i class="fas fa-minus mr-1"></i>Sedang
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                                <i class="fas fa-arrow-down mr-1"></i>Rendah
+                            </span>
+                        {% endif %}
+                        
+                        {% if intervention.status == 'OPEN' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400">
+                                <i class="fas fa-clock mr-1"></i>Perlu Ditindak
+                            </span>
+                        {% elif intervention.status == 'IN_PROGRESS' %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400">
+                                <i class="fas fa-spinner mr-1"></i>Dalam Proses
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400">
+                                <i class="fas fa-check-circle mr-1"></i>Selesai
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-gray-600 dark:text-gray-400 mb-4">{{ intervention.deskripsi }}</p>
+                    
+                    <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                        <div class="flex items-center">
+                            <i class="fas fa-user mr-2"></i>
+                            <span>Dosen: {{ intervention.dosen.profile.nama if intervention.dosen and intervention.dosen.profile else 'N/A' }}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-calendar mr-2"></i>
+                            <span>Dibuat: {{ intervention.created_at.strftime('%d %b %Y') if intervention.created_at else 'N/A' }}</span>
+                        </div>
+                        {% if intervention.deadline %}
+                        <div class="flex items-center">
+                            <i class="fas fa-clock mr-2"></i>
+                            <span>Deadline: {{ intervention.deadline.strftime('%d %b %Y') }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    {% if intervention.status == 'OPEN' %}
+                        <button onclick="startIntervention({{ intervention.id }})" 
+                                class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            <i class="fas fa-play mr-2"></i>
+                            Mulai
+                        </button>
+                    {% elif intervention.status == 'IN_PROGRESS' %}
+                        <button onclick="completeIntervention({{ intervention.id }})" 
+                                class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            <i class="fas fa-check mr-2"></i>
+                            Selesai
+                        </button>
+                    {% endif %}
+                    
+                    <!-- <button onclick="viewInterventionDetails({{ intervention.id }})" 
+                            class="inline-flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 rounded-lg transition-colors transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                        <i class="fas fa-eye mr-2"></i>
+                        Detail
+                    </button> -->
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            {% if intervention.status == 'IN_PROGRESS' %}
+            <div class="mt-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Progress</span>
+                    <span class="text-sm text-gray-600 dark:text-gray-400">{{ intervention.progress or 0 }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                    <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: {{ intervention.progress or 0 }}%"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Notes Section -->
+            {% if intervention.catatan %}
+            <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <h4 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">Catatan:</h4>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{{ intervention.catatan }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="text-center py-12">
+    <div class="w-24 h-24 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-tasks text-gray-400 text-3xl"></i>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">Belum ada intervensi</h3>
+    <p class="text-gray-600 dark:text-gray-400 mb-6">Dosen belum memberikan intervensi untuk Anda. Silakan hubungi dosen pembimbing jika memerlukan bantuan.</p>
+    <button onclick="contactDosen()" 
+            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+        <i class="fas fa-envelope mr-2"></i>
+        Hubungi Dosen
+    </button>
+</div>
+{% endif %}
+
+<!-- Pagination -->
+{% if interventions and interventions|length > 10 %}
+<div class="mt-8">
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <button class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                        Previous
+                    </button>
+                    <button class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                        Next
+                    </button>
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            Menampilkan <span class="font-medium">1</span> sampai <span class="font-medium">{{ interventions|length }}</span> dari <span class="font-medium">{{ interventions|length }}</span> hasil
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function refreshInterventions() {
+    const button = event.target.closest('button');
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+    button.disabled = true;
+    
+    setTimeout(() => {
+        location.reload();
+    }, 1000);
+}
+
+function startIntervention(interventionId) {
+    if (confirm('Apakah Anda yakin ingin memulai intervensi ini?')) {
+        // Implementation for starting intervention
+        console.log('Starting intervention:', interventionId);
+        // You would typically make an AJAX call here
+        alert('Intervensi telah dimulai!');
+    }
+}
+
+function completeIntervention(interventionId) {
+    if (confirm('Apakah Anda yakin intervensi ini telah selesai?')) {
+        // Implementation for completing intervention
+        console.log('Completing intervention:', interventionId);
+        // You would typically make an AJAX call here
+        alert('Intervensi telah diselesaikan!');
+    }
+}
+
+function viewInterventionDetails(interventionId) {
+    // Implementation for viewing intervention details
+    console.log('Viewing details for intervention:', interventionId);
+    // You would typically open a modal or navigate to detail page
+    alert('Detail intervensi akan ditampilkan di sini!');
+}
+
+function contactDosen() {
+    // Implementation for contacting dosen
+    console.log('Contacting dosen');
+    alert('Fitur kontak dosen akan segera tersedia!');
+}
+
+// Auto-submit form on filter change
+document.getElementById('status').addEventListener('change', function() {
+    this.form.submit();
+});
+
+document.getElementById('priority').addEventListener('change', function() {
+    this.form.submit();
+});
+
+document.getElementById('sort').addEventListener('change', function() {
+    this.form.submit();
+});
+</script>
+{% endblock %}
